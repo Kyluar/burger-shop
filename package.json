@@ -8,7 +8,8 @@
 		"watch": "ng build --watch --configuration development",
 		"test": "ng test",
 		"check": "biome check --write",
-		"check-types": "tsc --noEmit"
+		"check-types": "tsc --noEmit",
+		"prepare": "husky"
 	},
 	"private": true,
 	"packageManager": "pnpm@12.8.1",
@@ -27,6 +28,7 @@
 		"@angular/cli": "^22.2.1",
 		"@angular/compiler-cli": "^22.2.0",
 		"@biomejs/biome": "2.6.4",
+		"husky": "9.1.7",
 		"jsdom": "^30.0.0",
 		"prettier": "^3.8.1",
 		"typescript": "~6.0.2",
