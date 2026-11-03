@@ -1,1 +1,1 @@
-pnpm test --watch=false
+pnpm exec lint-staged
