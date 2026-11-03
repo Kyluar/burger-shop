@@ -7,7 +7,8 @@
 		"build": "ng build",
 		"watch": "ng build --watch --configuration development",
 		"test": "ng test",
-		"check": "biome check --write"
+		"check": "biome check --write",
+		"check-types": "tsc --noEmit"
 	},
 	"private": true,
 	"packageManager": "pnpm@12.8.1",
