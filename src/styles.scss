@@ -1,1 +1,55 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+    --brand-family: "Pirata One", serif;
+    --plain-family: "Inter", sans-serif;
+    
+    --shadow-grey: oklch(23.8% 0.011 285.5);
+    --oxblood: oklch(42.4% 0.161 29.4);
+    --floral-white: oklch(98.2% 0.013 71.3);
+}
+
+*,
+*::after,
+*::before {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+body {
+  color-scheme: dark;
+  background-color: var(--shadow-grey);
+  color: var(--floral-white);
+  font-family: var(--plain-family);
+  -webkit-font-smoothing: antialiased;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+li {
+  list-style: none;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
