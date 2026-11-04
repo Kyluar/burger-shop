@@ -20,6 +20,10 @@
 				"build": {
 					"builder": "@angular/build:application",
 					"options": {
+						"loader": {
+							".woff": "file",
+							".woff2": "file"
+						},
 						"browser": "src/main.ts",
 						"tsConfig": "tsconfig.app.json",
 						"inlineStyleLanguage": "scss",
@@ -65,7 +69,15 @@
 							"buildTarget": "burger-shop:build:development"
 						}
 					},
-					"defaultConfiguration": "development"
+					"defaultConfiguration": "development",
+					"options": {
+						"prebundle": {
+							"exclude": [
+								"@fontsource-variable/inter",
+								"@fontsource/pirata-one"
+							]
+						}
+					}
 				},
 				"test": {
 					"builder": "@angular/build:unit-test"
