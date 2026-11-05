@@ -4,5 +4,45 @@
 }
 
 section {
+    display: grid;
     height: 100%;
+    grid-template-columns: 1fr 1fr;
+}
+
+article {
+    align-self: self-start;
+    position: relative;
+    top: 10dvh;
+
+    display: flex;
+    padding: 0 1rem;
+    flex-direction: column;
+    justify-content: start;
+    align-items: start;
+    gap: 1rem;
+
+    > h1 {
+        --factor: 5;
+        font: var(--mat-sys-title-large);
+        font-size: calc(var(--mat-sys-title-large-size) * var(--factor));
+        line-height: calc(var(--mat-sys-title-large-line-height) * var(--factor));
+    }
+
+    > p {
+        font: var(--mat-sys-body-large);
+    }
+
+    > div {
+        margin-top: 2rem;
+        display: flex;
+        gap: 2rem;
+    }
+}
+
+
+figure {
+    position: relative;
+    > img {
+        object-fit: cover;
+    }
 }
