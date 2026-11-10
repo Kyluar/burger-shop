@@ -1,3 +1,20 @@
+// -----------------------------------------------------------------------------
+// Fluid aspect ratio
+// -----------------------------------------------------------------------------
+// Interpolates an aspect ratio linearly between two viewport widths.
+// Example: fluid-ratio(400px, 1.5, 1280px, 3) -> 1.5 at 400px, 3 at 1280px.
+@function fluid-ratio($min-width, $min-ratio, $max-width, $max-ratio) {
+    @return calc(
+        #{$min-ratio} + (100vi - #{$min-width}) * #{$max-ratio - $min-ratio} / #{$max-width - $min-width}
+    );
+}
+
+// Change these four values to test other interpolations.
+$ratio-min-width: 400px;
+$ratio-min: 1.1;
+$ratio-max-width: 1280px;
+$ratio-max: 3;
+
 :host {
     display: block;
     height: 100%;
@@ -20,11 +37,12 @@ article {
     flex-direction: column;
     gap: 1rem;
 
+    text-wrap: balance;
+
     > h1 {
-        --factor: 5;
         font: var(--mat-sys-title-large);
-        font-size: calc(var(--mat-sys-title-large-size) * var(--factor));
-        line-height: calc(var(--mat-sys-title-large-line-height) * var(--factor));
+        font-size: clamp(3.5rem, 8vi, 6rem);
+        line-height: 1.05;
     }
 
     > p {
@@ -51,5 +69,35 @@ figure {
 
     > img {
         object-fit: cover;
+    }
+}
+
+@media (width <= 1280px) {
+    article {
+        max-width: 100%;
+        justify-self: center;
+        align-items: center;
+        text-align: center;
+    }
+    figure {
+        width: 100%;
+        height: auto;
+        max-height: 100%;
+        align-self: end;
+
+        aspect-ratio: fluid-ratio($ratio-min-width, $ratio-min, $ratio-max-width, $ratio-max);
+
+        > img {
+            object-fit: none;
+            object-position: top center;
+        }
+    }
+}
+
+// // Phones: the copy needs the full width, otherwise 50% squeezes the title
+// // into many short lines even with the fluid font size.
+@media (width <= 600px) {
+    article {
+        padding-inline: 1rem;
     }
 }

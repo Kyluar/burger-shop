@@ -2,5 +2,14 @@
     display: grid;
     height: 100%;
     grid-template-rows: auto 1fr;
-    padding: 2rem 5rem;
+    padding-block: 2rem;
+
+    // Horizontal padding interpolates linearly with the viewport width:
+    // 5rem at 1280px, 0 at 600px, clamped outside that range.
+    //
+    //   (100vi - 37.5rem) * 5 / 42.5
+    //
+    // 37.5rem = 600px (where it reaches 0) and 42.5rem = 1280px - 600px.
+    // `vi` is the viewport inline size, so it ignores the scrollbar.
+    padding-inline: clamp(0rem, calc((100vi - 37.5rem) * 5 / 42.5), 5rem);
 }
