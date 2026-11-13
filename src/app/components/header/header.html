@@ -7,7 +7,14 @@
       <a href="#" matButton>About</a>
     </nav>
     <nav>
-      <a title="Whatsapp" href="#" matIconButton aria-label="icon button with a chat icon">
+      <a
+        title="WhatsApp"
+        [href]="whatsappUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        matIconButton
+        aria-label="WhatsApp (opens in a new tab)"
+      >
         <mat-icon>chat_bubble</mat-icon>
       </a>
       <a title="User" href="#" matIconButton aria-label="icon button with a person icon">
