@@ -14,12 +14,12 @@ describe("App", () => {
 		expect(app).toBeTruthy()
 	})
 
-	it("should render title", async () => {
+	it("should render the header and hero sections", async () => {
 		const fixture = TestBed.createComponent(App)
 		await fixture.whenStable()
 		const compiled = fixture.nativeElement as HTMLElement
-		expect(compiled.getElementsByClassName("content")[0].textContent).toContain(
-			"Content"
-		)
+
+		expect(compiled.querySelector("app-header")).toBeTruthy()
+		expect(compiled.querySelector("app-hero")).toBeTruthy()
 	})
 })
