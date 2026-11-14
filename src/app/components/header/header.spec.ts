@@ -41,13 +41,24 @@ describe("Header", () => {
 		expect(link?.rel).toBe("noopener noreferrer")
 	})
 
-	it("should label the WhatsApp link for screen readers", () => {
+	it("should render an Instagram link", () => {
 		const link = (
 			fixture.nativeElement as HTMLElement
-		).querySelector<HTMLAnchorElement>('a[aria-label^="WhatsApp"]')
+		).querySelector<HTMLAnchorElement>('a[aria-label^="Instagram"]')
 
-		expect(link?.getAttribute("aria-label")).toBe(
-			"WhatsApp (opens in a new tab)"
-		)
+		expect(link?.getAttribute("href")).toBe(testConfig.instagramUrl)
+		expect(link?.target).toBe("_blank")
+		expect(link?.rel).toBe("noopener noreferrer")
+	})
+
+	it("should label external links for screen readers", () => {
+		const links = (
+			fixture.nativeElement as HTMLElement
+		).querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')
+
+		expect([...links].map((link) => link.getAttribute("aria-label"))).toEqual([
+			"WhatsApp (opens in a new tab)",
+			"Instagram (opens in a new tab)"
+		])
 	})
 })

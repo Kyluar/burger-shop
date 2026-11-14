@@ -6,8 +6,22 @@
       in a symphony of premium ingredients, expertly crafted patties, and mouthwatering sauces.
     </p>
     <div>
-      <a href="#" matButton="filled">Order Now</a>
-      <a href="#" matButton="text">View Menu</a>
+      <a
+        [href]="whatsappUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        matButton="filled"
+        aria-label="Order Now via WhatsApp (opens in a new tab)"
+        >Order Now</a
+      >
+      <a
+        [href]="menuUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        matButton="text"
+        aria-label="View Menu (opens in a new tab)"
+        >View Menu</a
+      >
     </div>
   </article>
   <figure>

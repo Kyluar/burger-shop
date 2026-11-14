@@ -17,4 +17,5 @@ export class Header {
 	protected readonly whatsappUrl = buildWhatsappUrl(this.config, {
 		baseUrl: this.config.whatsappLinkBase
 	})
+	protected readonly instagramUrl = this.config.instagramUrl
 }
