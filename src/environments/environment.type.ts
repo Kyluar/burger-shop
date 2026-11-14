@@ -4,4 +4,8 @@ export type Environment = {
 	countryCode: string
 	/** National phone number, digits only, including the area code (e.g. "43996025699"). */
 	phoneNumber: string
+	/** Public Instagram profile URL. */
+	instagramUrl: string
+	/** Digital menu URL. */
+	menuUrl: string
 }
