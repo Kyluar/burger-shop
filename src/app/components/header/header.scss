@@ -9,3 +9,22 @@ mat-toolbar {
 nav {
     display: flex;
 }
+
+.social-icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+    background-color: currentColor;
+
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+}
+
+.social-icon--whatsapp {
+    mask-image: url('/whatsapp.svg');
+}
+
+.social-icon--instagram {
+    mask-image: url('/instagram.svg');
+}
