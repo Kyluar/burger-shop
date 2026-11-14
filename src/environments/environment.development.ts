@@ -1,4 +1,4 @@
-import { Environment } from "./envinroment.type"
+import { Environment } from "./environment.type"
 
 export const environment: Environment = {
 	nodeEnv: "development",

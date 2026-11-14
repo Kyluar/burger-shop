@@ -1,6 +1,6 @@
 import { InjectionToken } from "@angular/core"
-import { Environment } from "../../environments/envinroment.type"
 import { environment } from "../../environments/environment"
+import { Environment } from "../../environments/environment.type"
 
 type AppConfig = Environment & {
 	/** Base URL used to build WhatsApp deep links (e.g. "https://wa.me"). */
