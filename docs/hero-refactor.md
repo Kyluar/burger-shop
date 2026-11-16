@@ -3,8 +3,9 @@
 Documento de levantamento dos pontos de melhoria de `src/app/components/hero/hero.ts`
 (Angular 22 + GSAP 3.15), com base nas diretrizes do `AGENTS.md` do projeto.
 
-> Referências de linha correspondem ao estado atual do arquivo no commit `34685ad`
-> (branch `develop`). Ajuste os números se o arquivo mudar antes da execução.
+> Atualizado no commit `3a365b5` (branch `refactor/hero`). As referências de
+> linha correspondem a esse estado — confira antes de executar, elas já mudaram
+> uma vez desde o levantamento original.
 
 ---
 
@@ -19,14 +20,13 @@ O componente funciona, mas acumula cinco responsabilidades distintas:
 4. Interação de pointer: magnetismo do botão.
 5. Interação de pointer: parallax das camadas.
 
-O arquivo tem ~258 linhas e o componente conhece a estrutura do DOM, o ciclo de
+O arquivo tem ~270 linhas e o componente conhece a estrutura do DOM, o ciclo de
 vida e a coreografia das animações ao mesmo tempo. Isso dificulta teste, reuso
-e manutenção, além de introduzir dois bugs de comportamento em dispositivos
-touch.
+e manutenção, além de introduzir bugs de comportamento em dispositivos touch.
 
 | Métrica | Atual | Alvo |
 | --- | --- | --- |
-| Linhas em `hero.ts` | ~258 | ~40–60 |
+| Linhas em `hero.ts` | ~270 | ~40–60 |
 | `viewChild` no componente | 8 | 0–2 |
 | `addEventListener` manuais | 6 (3 pares) | 0 |
 | Pontos de cleanup independentes | 3 | 1 (`gsap.context`) |
@@ -36,7 +36,7 @@ touch.
 
 ## 2. Bugs e riscos reais (prioridade máxima)
 
-### 2.1 `magnetize()` roda em dispositivos touch
+### 2.1 `magnetize()` roda em dispositivos touch ✅ *corrigido em `095a88c`*
 
 `hero.ts:135` chama `this.magnetize()` dentro de
 `mm.add("(prefers-reduced-motion: no-preference)", ...)`, sem restringir o tipo
@@ -50,9 +50,12 @@ toque, porque o `release` não é garantido. O parallax já se protege com
 **Correção mínima:** mover a chamada para
 `mm.add("(pointer: fine) and (prefers-reduced-motion: no-preference)", ...)`.
 
-### 2.2 `pull()` cria dois tweens novos a cada `mousemove`
+**Resolução:** magnet e parallax agora dividem um único `mm.add` com a query de
+ponteiro fino, e o cleanup devolve os dois `stop*()`.
 
-`hero.ts:226–235` chama `gsap.to()` duas vezes por evento de pointer.
+### 2.2 `pull()` cria dois tweens novos a cada `mousemove` ✅ *corrigido em `bd89eda`*
+
+`hero.ts:236–244` chama `gsap.to()` duas vezes por evento de pointer.
 
 O comentário de `PARALLAX_TWEEN` (`hero.ts:52`) documenta exatamente por que isso
 é ruim — e o magnetismo faz o oposto do parallax. Em `mousemove` de alta
@@ -60,6 +63,30 @@ frequência, o custo de criação de tween é desnecessário.
 
 **Correção:** criar uma única vez com `gsap.quickTo(button, "x", MAGNET_PULL)`
 (um por propriedade/por elemento), como já é feito no parallax.
+
+**Resolução:** quatro funções `quickTo` (`buttonX/Y`, `labelX/Y`) criadas em
+`magnetize()`.
+
+### 2.2.1 Regressão: `overwrite` mata o tween do `quickTo` ✅ *corrigido em `3a365b5`*
+
+A primeira versão da correção 2.2 manteve `overwrite: "auto"` em `MAGNET_PULL`.
+O `quickTo` cria **um único tween interno reutilizável**; quando o `release()`
+(o `mouseleave`) rodava com `overwrite: "auto"` enquanto esse tween ainda estava
+ativo, o GSAP matava o tween do `quickTo` — e ele **não pode ser revivido**:
+
+```text
+x not eligible for reset. Try splitting into individual properties
+```
+
+Sintoma: o magnet funcionava no primeiro hover e parava no primeiro
+`mouseleave`.
+
+**Correção:** `MAGNET_PULL` não tem mais `overwrite`; o `release()` guarda seu
+tween em `releaseTween` e o `pull()` começa com `releaseTween?.kill()`. O tween
+descartável é o release, nunca o do `quickTo`.
+
+**Lição para a Etapa B:** qualquer `overwrite` que toque propriedades animadas
+precisa de verificação em runtime. `tsc` e Vitest não pegam isso.
 
 ### 2.3 `querySelectorAll("a")` acopla a animação ao markup
 
@@ -72,18 +99,23 @@ aninhado (ex.: vindo de um componente filho) quebra silenciosamente.
 
 ### 2.4 `zone` é medido apenas no `mouseenter`
 
-`hero.ts:215–219` mede o `boundingClientRect` uma vez, na entrada do ponteiro.
+`hero.ts:229–234` mede o `boundingClientRect` uma vez, na entrada do ponteiro.
 
 Se a página rolar ou o layout reflowar durante o hover, `zone` fica obsoleto e o
-pull puxa para a posição errada. Além disso, depois do reveal o wiggle aplica
-`rotation: 12deg`, o que infla o bounding box e desloca o centro calculado.
+pull puxa para a posição errada.
 
-**Correção:** remedir em `scroll`/`resize`, ou calcular o deslocamento relativo
-compensando o `x`/`y` atual aplicado pelo GSAP.
+> Correção do levantamento original: o wiggle **não** desloca o centro do
+> botão. A rotação acontece em torno do centro, então o `boundingClientRect`
+> infla largura/altura mas mantém `left + width / 2` no mesmo ponto. O problema
+> é apenas a validade do retângulo, não a rotação.
+
+**Correção:** medir o retângulo descontando o `x`/`y` atual aplicado pelo GSAP
+(para funcionar mesmo com o botão deslocado) e invalidar a medição em
+`scroll`/`resize` — sem leitura de layout dentro do `mousemove`.
 
 ### 2.5 Leituras de layout por `pointermove`
 
-`hero.ts:174–175` lê `window.innerWidth` / `window.innerHeight` a cada evento.
+`hero.ts:181–182` lê `window.innerWidth` / `window.innerHeight` a cada evento.
 
 **Correção:** manter dimensões em cache, atualizadas em `resize`; ou usar
 `scene.clientWidth` / `scene.clientHeight`, que também respeitam o container.
@@ -140,7 +172,7 @@ Com isso:
 ### 3.2 Listeners manuais triplicados
 
 Três pares `addEventListener`/`removeEventListener` com strings soltas
-(`hero.ts:193–201` e `hero.ts:248–256`). Duas alternativas:
+(`hero.ts:200–207` e `hero.ts:260–267`). Duas alternativas:
 
 - **Diretivas com `host`** para eventos de elemento — alinhado ao `AGENTS.md`
   (nada de `@HostListener`), e o Angular remove os listeners no destroy:
@@ -277,21 +309,28 @@ específicos e podem morar na diretiva correspondente.
 
 1. conteúdo visível quando `prefers-reduced-motion: reduce`;
 2. nenhum listener pendurado após `fixture.destroy()`;
-3. magnetismo não registrado em `(pointer: coarse)` — cobre o bug 2.1.
+3. magnetismo não registrado em `(pointer: coarse)` — cobre o bug 2.1;
+4. ciclo pull → release → pull continua respondendo — cobre a regressão 2.2.1.
+
+> Item 4 é difícil de cobrir em jsdom (GSAP depende de transform/estilo). Se não
+> for viável, a verificação fica manual no browser — foi assim que a regressão de
+> `3a365b5` foi encontrada.
 
 ---
 
 ## 5. Prioridades
 
-| # | Ação | Tipo | Impacto |
+| # | Ação | Tipo | Status |
 | --- | --- | --- | --- |
-| 1 | Gate do `magnetize` em `(pointer: fine)` | bug | corrige comportamento em mobile |
-| 2 | `quickTo` no magnetismo | performance | remove tween por evento |
-| 3 | Extrair `magnetic`, `parallax`, `splitTextReveal` | arquitetura | −200 linhas no componente |
-| 4 | `listen()`/`host` + `gsap.context()` | arquitetura | cleanup confiável |
-| 5 | Timeline + `CustomWiggle.create` + `registerPlugin` central | legibilidade | coreografia explícita |
-| 6 | `alt`, `sizes`, remover IDs do CSS | a11y/LCP | melhora AXE/Lighthouse |
-| 7 | Cachear `zone` / dimensões | robustez | magnetismo correto após scroll |
+| 1 | Gate do `magnetize` em `(pointer: fine)` | bug | ✅ `095a88c` |
+| 2 | `quickTo` no magnetismo | performance | ✅ `bd89eda` |
+| 2.1 | Não deixar `overwrite` matar o tween do `quickTo` | bug | ✅ `3a365b5` |
+| 3 | Extrair `magnetic`, `parallax`, `splitTextReveal` | arquitetura | pendente |
+| 4 | `listen()`/`host` + `gsap.context()` | arquitetura | pendente |
+| 5 | Timeline + `CustomWiggle.create` + `registerPlugin` central | legibilidade | pendente |
+| 6 | `alt`, `sizes`, remover IDs do CSS | a11y/LCP | pendente |
+| 7 | Cachear `zone` / dimensões | robustez | pendente |
+| 8 | `querySelectorAll("a")` → `actions.children` | robustez | pendente |
 
 ---
 
@@ -301,14 +340,15 @@ Duas etapas, para revisão incremental:
 
 ### Etapa A — correções pontuais (sem mudar a estrutura)
 
-- [ ] Restringir `magnetize()` a `(pointer: fine)`.
-- [ ] Trocar `gsap.to` por `quickTo` no magnetismo.
+- [x] Restringir `magnetize()` a `(pointer: fine)`. (`095a88c`)
+- [x] Trocar `gsap.to` por `quickTo` no magnetismo. (`bd89eda`)
 - [ ] Substituir `querySelectorAll("a")` por `actions.children`.
 - [ ] Remedir `zone` em `scroll`/`resize`.
 - [ ] Cachear dimensões da janela no parallax.
 - [ ] Centralizar `registerPlugin` e presets.
 - [ ] Corrigir `alt` e adicionar `sizes`.
 - [ ] Remover IDs do CSS/HTML.
+- [x] Não deixar `overwrite` matar o tween do `quickTo`. (`3a365b5`)
 
 ### Etapa B — extração em diretivas
 
