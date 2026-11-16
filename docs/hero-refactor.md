@@ -92,10 +92,16 @@ precisa de verificação em runtime. `tsc` e Vitest não pegam isso.
 
 `hero.ts:117` anima `this.actions().nativeElement.querySelectorAll("a")`.
 
-Qualquer link novo dentro de `#actions` entra na entrada sem intenção, e um `a`
-aninhado (ex.: vindo de um componente filho) quebra silenciosamente.
+O seletor é implícito: qualquer `<a>` descendente de `#actions` entra na
+entrada, inclusive um link aninhado vindo de um componente filho.
 
-**Correção:** animar `actions.children`, ou marcar os alvos com atributo/diretiva.
+> Verificação: trocar por `actions.children` **não resolve** — `children` inclui
+> qualquer elemento filho direto (não só links), continua implícito e devolve
+> uma `HTMLCollection` live. A correção real é marcar os alvos.
+
+**Correção:** marcar os alvos com atributo/diretiva (ex.: `appRevealItem`) ou
+usar `viewChildren`. Se ficar no seletor, `:scope > a` é mais estrito que
+`querySelectorAll("a")` e que `children`.
 
 ### 2.4 `zone` é medido apenas no `mouseenter`
 
@@ -113,12 +119,18 @@ pull puxa para a posição errada.
 (para funcionar mesmo com o botão deslocado) e invalidar a medição em
 `scroll`/`resize` — sem leitura de layout dentro do `mousemove`.
 
-### 2.5 Leituras de layout por `pointermove`
+### 2.5 Leituras de `window.innerWidth` por `pointermove` ❎ *descartado após verificação*
 
 `hero.ts:181–182` lê `window.innerWidth` / `window.innerHeight` a cada evento.
 
-**Correção:** manter dimensões em cache, atualizadas em `resize`; ou usar
-`scene.clientWidth` / `scene.clientHeight`, que também respeitam o container.
+`window.innerWidth` / `innerHeight` são leituras baratas e **não** forçam
+reflow — o custo de layout thrashing se aplica a `getBoundingClientRect()`,
+`offsetWidth` e leituras de estilo depois de escritas no DOM. Cachear as
+dimensões sem ouvir `resize` ainda introduziria staleness.
+
+**Conclusão:** não é gargalo e não vale alterar. Se o parallax pesar no futuro,
+o ganho viria de coalescer os eventos em `requestAnimationFrame`, não de
+cachear dimensões.
 
 ### 2.6 `gsap.registerPlugin()` no escopo do módulo
 
@@ -293,9 +305,14 @@ usar classes (ex.: `.hero-title`).
 - Se a imagem é decorativa, o correto é `alt=""`; se é conteúdo, descrever o
   produto (ex.: `alt="Hambúrguer artesanal com queijo derretido e bacon"`).
 
-Além disso, é o LCP da página e está com `fill`: adicionar
-`sizes="(max-width: 1280px) 100vw, 1024px"` para não baixar 1024px em telas
-pequenas.
+Além disso, é o LCP da página e está com `fill`: adicionar `sizes` para o
+Angular gerar o `srcset` responsivo automaticamente.
+
+> Atenção: o Angular 22 rejeita `sizes` com valores em `px` quando não há
+> `ngSrcset` — erro `NG02952` (`assertNoComplexSizes`). Ou seja,
+> `sizes="(max-width: 1280px) 100vw, 1024px"` **lança em runtime**. Use só
+> unidades responsivas, ex.:
+> `sizes="(max-width: 1280px) 100vw, 64rem"`.
 
 ### 4.5 Presets genéricos dentro do componente
 
@@ -329,8 +346,8 @@ específicos e podem morar na diretiva correspondente.
 | 4 | `listen()`/`host` + `gsap.context()` | arquitetura | pendente |
 | 5 | Timeline + `CustomWiggle.create` + `registerPlugin` central | legibilidade | pendente |
 | 6 | `alt`, `sizes`, remover IDs do CSS | a11y/LCP | pendente |
-| 7 | Cachear `zone` / dimensões | robustez | pendente |
-| 8 | `querySelectorAll("a")` → `actions.children` | robustez | pendente |
+| 7 | Invalidar `zone` em `scroll`/`resize` | robustez | pendente |
+| 8 | Alvos explícitos na revelação dos botões (em vez de seletor implícito) | robustez | pendente |
 
 ---
 
@@ -342,11 +359,11 @@ Duas etapas, para revisão incremental:
 
 - [x] Restringir `magnetize()` a `(pointer: fine)`. (`095a88c`)
 - [x] Trocar `gsap.to` por `quickTo` no magnetismo. (`bd89eda`)
-- [ ] Substituir `querySelectorAll("a")` por `actions.children`.
+- [ ] Marcar alvos explícitos na revelação dos botões.
 - [ ] Remedir `zone` em `scroll`/`resize`.
-- [ ] Cachear dimensões da janela no parallax.
+- [x] ~~Cachear dimensões da janela no parallax~~ — descartado: `window.innerWidth` não força reflow.
 - [ ] Centralizar `registerPlugin` e presets.
-- [ ] Corrigir `alt` e adicionar `sizes`.
+- [ ] Corrigir `alt` e adicionar `sizes` (sem valores em `px`).
 - [ ] Remover IDs do CSS/HTML.
 - [x] Não deixar `overwrite` matar o tween do `quickTo`. (`3a365b5`)
 
