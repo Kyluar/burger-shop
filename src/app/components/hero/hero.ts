@@ -217,6 +217,13 @@ export class Hero {
 		const button = this.orderButton().nativeElement
 		const label = this.orderLabel().nativeElement
 
+		// One reusable tween per property, so pointermove never allocates a new
+		// tween. `overwrite: "auto"` still lets a pull cancel the release.
+		const buttonX = gsap.quickTo(button, "x", MAGNET_PULL)
+		const buttonY = gsap.quickTo(button, "y", MAGNET_PULL)
+		const labelX = gsap.quickTo(label, "x", MAGNET_PULL)
+		const labelY = gsap.quickTo(label, "y", MAGNET_PULL)
+
 		// Measured on enter, while the button is at rest. Reading the live rect
 		// mid-pull would chase the already-translated element.
 		let zone = button.getBoundingClientRect()
@@ -230,16 +237,10 @@ export class Hero {
 			const dx = event.clientX - (zone.left + zone.width / 2)
 			const dy = event.clientY - (zone.top + zone.height / 2)
 
-			gsap.to(button, {
-				x: dx * MAGNET_STRENGTH,
-				y: dy * MAGNET_STRENGTH,
-				...MAGNET_PULL
-			})
-			gsap.to(label, {
-				x: dx * MAGNET_LABEL_STRENGTH,
-				y: dy * MAGNET_LABEL_STRENGTH,
-				...MAGNET_PULL
-			})
+			buttonX(dx * MAGNET_STRENGTH)
+			buttonY(dy * MAGNET_STRENGTH)
+			labelX(dx * MAGNET_LABEL_STRENGTH)
+			labelY(dy * MAGNET_LABEL_STRENGTH)
 		}
 
 		const release = () => {
