@@ -57,6 +57,11 @@ article {
         margin-top: 2rem;
         display: flex;
         gap: 2rem;
+
+        // The label needs a block formatting context so GSAP can transform it.
+        .order-label {
+            display: inline-block;
+        }
     }
 }
 

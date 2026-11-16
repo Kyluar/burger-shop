@@ -7,13 +7,15 @@
     </p>
     <div id="actions" #actions>
       <a
+        #orderButton
         [href]="whatsappUrl"
         target="_blank"
         rel="noopener noreferrer"
         matButton="filled"
         aria-label="Order Now via WhatsApp (opens in a new tab)"
-        >Order Now</a
       >
+        <span #orderLabel class="order-label">Order Now</span>
+      </a>
       <a
         [href]="menuUrl"
         target="_blank"
