@@ -132,18 +132,25 @@ export class Hero {
 			})
 			reveal.eventCallback("onComplete", () => wiggle.play())
 
-			const stopMagnet = this.magnetize()
-
 			return () => {
 				for (const split of splits) split.revert()
-				stopMagnet()
 			}
 		})
 
-		// Parallax is pointer-driven, so it only runs on devices with a precise
-		// pointer and is skipped entirely for reduced-motion users.
-		mm.add("(pointer: fine) and (prefers-reduced-motion: no-preference)", () =>
-			this.parallax()
+		// The pointer-driven effects need a precise pointer: a tap emulates
+		// mouseenter/mousemove without a reliable mouseleave, which would leave
+		// the button stuck mid-pull. Both are skipped for reduced-motion users.
+		mm.add(
+			"(pointer: fine) and (prefers-reduced-motion: no-preference)",
+			() => {
+				const stopParallax = this.parallax()
+				const stopMagnet = this.magnetize()
+
+				return () => {
+					stopParallax()
+					stopMagnet()
+				}
+			}
 		)
 	}
 
