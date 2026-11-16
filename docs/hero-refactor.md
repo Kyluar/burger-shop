@@ -1,0 +1,331 @@
+# Refatoração do `Hero`
+
+Documento de levantamento dos pontos de melhoria de `src/app/components/hero/hero.ts`
+(Angular 22 + GSAP 3.15), com base nas diretrizes do `AGENTS.md` do projeto.
+
+> Referências de linha correspondem ao estado atual do arquivo no commit `34685ad`
+> (branch `develop`). Ajuste os números se o arquivo mudar antes da execução.
+
+---
+
+## 1. Diagnóstico
+
+O componente funciona, mas acumula cinco responsabilidades distintas:
+
+1. Resolução de dados para o template (`whatsappUrl`, `menuUrl`).
+2. Template queries — oito `viewChild.required`, incluindo leitura de `ElementRef`
+   do host do `matButton`.
+3. Regência de entradas GSAP (`SplitText`, wiggle, delays).
+4. Interação de pointer: magnetismo do botão.
+5. Interação de pointer: parallax das camadas.
+
+O arquivo tem ~258 linhas e o componente conhece a estrutura do DOM, o ciclo de
+vida e a coreografia das animações ao mesmo tempo. Isso dificulta teste, reuso
+e manutenção, além de introduzir dois bugs de comportamento em dispositivos
+touch.
+
+| Métrica | Atual | Alvo |
+| --- | --- | --- |
+| Linhas em `hero.ts` | ~258 | ~40–60 |
+| `viewChild` no componente | 8 | 0–2 |
+| `addEventListener` manuais | 6 (3 pares) | 0 |
+| Pontos de cleanup independentes | 3 | 1 (`gsap.context`) |
+| Presets de animação no componente | 5 constantes | 0 |
+
+---
+
+## 2. Bugs e riscos reais (prioridade máxima)
+
+### 2.1 `magnetize()` roda em dispositivos touch
+
+`hero.ts:135` chama `this.magnetize()` dentro de
+`mm.add("(prefers-reduced-motion: no-preference)", ...)`, sem restringir o tipo
+de ponteiro.
+
+Navegadores emitem `mouseenter` / `mousemove` / `mouseleave` emulados no tap.
+Consequência: o botão **Order Now** pode terminar deslocado (`x`/`y`) depois do
+toque, porque o `release` não é garantido. O parallax já se protege com
+`(pointer: fine)`; o magnetismo não.
+
+**Correção mínima:** mover a chamada para
+`mm.add("(pointer: fine) and (prefers-reduced-motion: no-preference)", ...)`.
+
+### 2.2 `pull()` cria dois tweens novos a cada `mousemove`
+
+`hero.ts:226–235` chama `gsap.to()` duas vezes por evento de pointer.
+
+O comentário de `PARALLAX_TWEEN` (`hero.ts:52`) documenta exatamente por que isso
+é ruim — e o magnetismo faz o oposto do parallax. Em `mousemove` de alta
+frequência, o custo de criação de tween é desnecessário.
+
+**Correção:** criar uma única vez com `gsap.quickTo(button, "x", MAGNET_PULL)`
+(um por propriedade/por elemento), como já é feito no parallax.
+
+### 2.3 `querySelectorAll("a")` acopla a animação ao markup
+
+`hero.ts:117` anima `this.actions().nativeElement.querySelectorAll("a")`.
+
+Qualquer link novo dentro de `#actions` entra na entrada sem intenção, e um `a`
+aninhado (ex.: vindo de um componente filho) quebra silenciosamente.
+
+**Correção:** animar `actions.children`, ou marcar os alvos com atributo/diretiva.
+
+### 2.4 `zone` é medido apenas no `mouseenter`
+
+`hero.ts:215–219` mede o `boundingClientRect` uma vez, na entrada do ponteiro.
+
+Se a página rolar ou o layout reflowar durante o hover, `zone` fica obsoleto e o
+pull puxa para a posição errada. Além disso, depois do reveal o wiggle aplica
+`rotation: 12deg`, o que infla o bounding box e desloca o centro calculado.
+
+**Correção:** remedir em `scroll`/`resize`, ou calcular o deslocamento relativo
+compensando o `x`/`y` atual aplicado pelo GSAP.
+
+### 2.5 Leituras de layout por `pointermove`
+
+`hero.ts:174–175` lê `window.innerWidth` / `window.innerHeight` a cada evento.
+
+**Correção:** manter dimensões em cache, atualizadas em `resize`; ou usar
+`scene.clientWidth` / `scene.clientHeight`, que também respeitam o container.
+
+### 2.6 `gsap.registerPlugin()` no escopo do módulo
+
+`hero.ts:19` executa o registro como efeito colateral de import.
+
+Problemas: roda em testes que não animam, atrapalha tree-shaking e quebra se o
+app passar a usar SSR/prerender (`SplitText` depende de DOM).
+
+**Correção:** centralizar em `src/app/animation/gsap.ts`, chamado uma única vez
+no bootstrap (ex.: `provideAppInitializer` no `app.config.ts`).
+
+---
+
+## 3. Arquitetura Angular
+
+### 3.1 Extrair diretivas e reduzir o componente a composição
+
+Ponto central da refatoração. O `AGENTS.md` pede componentes pequenos e com uma
+única responsabilidade; o hero hoje orquestra DOM, ciclo de vida e animação.
+
+Estrutura proposta:
+
+```text
+src/app/components/hero/
+  hero.ts                      # apenas links + composição
+  hero.html
+  hero.scss
+  directives/
+    split-text-reveal.ts       # entrada de title / copy / actions
+    magnetic.ts                # pull do botão + label
+    parallax.ts                # camadas com profundidade
+src/app/shared/animation/
+  gsap.ts                      # registerPlugin + presets (WORDS_FROM, LINES_FROM)
+  listen.ts                    # helper de listener com cleanup
+```
+
+Com isso:
+
+- `orderButton`, `orderLabel`, `figure`, `article` e `scene` deixam de existir
+  como queries no componente;
+- cada efeito fica testável isoladamente;
+- o cleanup fica no `DestroyRef` da própria diretiva;
+- o template passa a declarar intenção:
+
+```html
+<a #orderButton magnetic [magnetLabel]="orderLabel" ...>
+<figure appParallax [depth]="{ x: 34, y: 26 }">
+<h1 appSplitTextReveal="words">...</h1>
+```
+
+### 3.2 Listeners manuais triplicados
+
+Três pares `addEventListener`/`removeEventListener` com strings soltas
+(`hero.ts:193–201` e `hero.ts:248–256`). Duas alternativas:
+
+- **Diretivas com `host`** para eventos de elemento — alinhado ao `AGENTS.md`
+  (nada de `@HostListener`), e o Angular remove os listeners no destroy:
+
+  ```ts
+  @Directive({
+      selector: "[appParallax]",
+      host: {
+          "(pointermove)": "onMove($event)",
+          "(pointerleave)": "onReset()"
+      }
+  })
+  ```
+
+  Em modo zoneless, `pointermove` não dispara change detection, então o custo é
+  equivalente ao listener nativo. Manter `{ passive: true }` onde couber.
+
+- **Helper único**, se os listeners nativos forem mantidos:
+
+  ```ts
+  export function listen<K extends keyof HTMLElementEventMap>(
+      target: EventTarget,
+      type: K,
+      handler: (event: HTMLElementEventMap[K]) => void,
+      options?: AddEventListenerOptions
+  ): () => void {
+      target.addEventListener(type, handler as EventListener, options)
+      return () => target.removeEventListener(type, handler as EventListener)
+  }
+  ```
+
+### 3.3 Cleanup disperso em vez de `gsap.context()`
+
+Hoje existem três mecanismos independentes: `mm.revert()` no `DestroyRef`,
+o retorno do `mm.add` (splits + `stopMagnet`) e o retorno de `parallax()`.
+
+Um `gsap.context()` por diretiva, com
+`destroyRef.onDestroy(() => ctx.revert())`, reverte tweens e estilos inline de
+uma só vez. Apenas os listeners precisam de remoção explícita.
+
+### 3.4 Tipagem redundante e não verificada do `orderButton`
+
+`hero.ts:77–80`:
+
+```ts
+private readonly orderButton: Signal<ElementRef<HTMLAnchorElement>> =
+    viewChild.required("orderButton", { read: ElementRef })
+```
+
+- A anotação `Signal<...>` é desnecessária — a inferência do `viewChild` já
+  resolve.
+- `read: ElementRef` resolve para `ElementRef<any>`; o cast para
+  `HTMLAnchorElement` não é checado pelo compilador.
+- O import de `Signal` existe apenas por causa dessa anotação.
+
+Com a diretiva `magnetic`, o host é injetado como
+`inject<ElementRef<HTMLAnchorElement>>(ElementRef)`, o cast vira desnecessário e
+o import de `Signal` desaparece.
+
+### 3.5 `animate()` faz demais
+
+O método cria o `matchMedia`, o reveal, o wiggle, o magnetismo e o parallax.
+Dividir em `setupReveal()` / `setupWiggle()` / `setupMagnet()` / `setupParallax()`
+— ou eliminar o método com as diretivas — e renomear para algo com intenção
+(`initHeroAnimations`).
+
+### 3.6 `viewChild.required` é frágil a `@if` / `@defer`
+
+Se o hero for colocado dentro de um `@if` (ex.: transição de rota) ou se a
+`article` virar condicional, `.required()` lança em vez de degradar. Com
+diretivas o problema deixa de existir; mantendo os queries, usar opcionais e
+guardar no `afterNextRender`.
+
+---
+
+## 4. Qualidade e legibilidade
+
+### 4.1 `delay` mágicos e `eventCallback("onComplete")`
+
+`hero.ts:105`, `hero.ts:111`, `hero.ts:120` e `hero.ts:133` espalham números
+soltos (0.1 / 0.5 / 1) que descrevem uma coreografia. Uma timeline com position
+parameter expressa a ordem de forma explícita e evita que os delays divirjam
+quando um deles for ajustado:
+
+```ts
+const tl = gsap.timeline()
+tl.from(titleWords, WORDS_FROM, 0)
+  .from(copyLines, LINES_FROM, 0.4)
+  .from(actionLinks, LINES_FROM, 0.9)
+tl.eventCallback("onComplete", () => wiggle.play())
+```
+
+### 4.2 Ease de wiggle parseado em runtime
+
+`hero.ts:130` usa `ease: "wiggle({wiggles: 8, type: easeOut})"`. Preferir
+`CustomWiggle.create("heroWiggle", { wiggles: 8, type: "easeOut" })` no setup
+central e `ease: "heroWiggle"` — mais legível e sem parse por criação.
+
+### 4.3 IDs usados como seletores de CSS
+
+`hero.html` define `id="title"`, `id="copy"` e `id="actions"`, e o `hero.scss`
+usa `> #title`, `> #copy`, `> #actions`.
+
+IDs precisam ser únicos no documento e elevam a especificidade sem necessidade.
+Os `#refs` de template já bastam para o TypeScript; os `id` podem sair e o SCSS
+usar classes (ex.: `.hero-title`).
+
+### 4.4 Acessibilidade da imagem
+
+`hero.html:30`:
+
+```html
+<img ngSrc="burger_1.png" fill priority alt="image of a delicious hamburguer" />
+```
+
+- `"image of"` é redundante — leitores de tela já anunciam "imagem".
+- `"hamburguer"` está incorreto.
+- Se a imagem é decorativa, o correto é `alt=""`; se é conteúdo, descrever o
+  produto (ex.: `alt="Hambúrguer artesanal com queijo derretido e bacon"`).
+
+Além disso, é o LCP da página e está com `fill`: adicionar
+`sizes="(max-width: 1280px) 100vw, 1024px"` para não baixar 1024px em telas
+pequenas.
+
+### 4.5 Presets genéricos dentro do componente
+
+`WORDS_FROM` e `LINES_FROM` são presets reutilizáveis, não específicos do hero —
+devem ir para `shared/animation/gsap.ts`. `MAGNET_*` e `PARALLAX_TWEEN` são
+específicos e podem morar na diretiva correspondente.
+
+### 4.6 Cobertura de testes
+
+`hero.spec.ts` valida apenas os links. Com as diretivas, é possível testar:
+
+1. conteúdo visível quando `prefers-reduced-motion: reduce`;
+2. nenhum listener pendurado após `fixture.destroy()`;
+3. magnetismo não registrado em `(pointer: coarse)` — cobre o bug 2.1.
+
+---
+
+## 5. Prioridades
+
+| # | Ação | Tipo | Impacto |
+| --- | --- | --- | --- |
+| 1 | Gate do `magnetize` em `(pointer: fine)` | bug | corrige comportamento em mobile |
+| 2 | `quickTo` no magnetismo | performance | remove tween por evento |
+| 3 | Extrair `magnetic`, `parallax`, `splitTextReveal` | arquitetura | −200 linhas no componente |
+| 4 | `listen()`/`host` + `gsap.context()` | arquitetura | cleanup confiável |
+| 5 | Timeline + `CustomWiggle.create` + `registerPlugin` central | legibilidade | coreografia explícita |
+| 6 | `alt`, `sizes`, remover IDs do CSS | a11y/LCP | melhora AXE/Lighthouse |
+| 7 | Cachear `zone` / dimensões | robustez | magnetismo correto após scroll |
+
+---
+
+## 6. Plano de execução
+
+Duas etapas, para revisão incremental:
+
+### Etapa A — correções pontuais (sem mudar a estrutura)
+
+- [ ] Restringir `magnetize()` a `(pointer: fine)`.
+- [ ] Trocar `gsap.to` por `quickTo` no magnetismo.
+- [ ] Substituir `querySelectorAll("a")` por `actions.children`.
+- [ ] Remedir `zone` em `scroll`/`resize`.
+- [ ] Cachear dimensões da janela no parallax.
+- [ ] Centralizar `registerPlugin` e presets.
+- [ ] Corrigir `alt` e adicionar `sizes`.
+- [ ] Remover IDs do CSS/HTML.
+
+### Etapa B — extração em diretivas
+
+- [ ] Criar `shared/animation/listen.ts`.
+- [ ] Criar `hero/directives/split-text-reveal.ts`.
+- [ ] Criar `hero/directives/magnetic.ts`.
+- [ ] Criar `hero/directives/parallax.ts`.
+- [ ] Migrar a timeline e o wiggle para o setup de animação compartilhado.
+- [ ] Reduzir `hero.ts` a composição + links.
+- [ ] Ampliar `hero.spec.ts` conforme seção 4.6.
+
+### Critérios de aceite
+
+- `pnpm check-types` sem erros.
+- `pnpm test` verde, incluindo os novos casos.
+- Nenhum `addEventListener` manual sem cleanup em `hero.ts`.
+- `hero.ts` abaixo de ~60 linhas.
+- Comportamento idêntico em desktop com `prefers-reduced-motion: no-preference`.
+- Conteúdo visível e estático com `prefers-reduced-motion: reduce`.
+- Sem deslocamento residual do botão após tap em dispositivo touch.
