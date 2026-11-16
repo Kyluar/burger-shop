@@ -41,12 +41,12 @@ const LINES_FROM = {
 const MAGNET_STRENGTH = 0.4
 const MAGNET_LABEL_STRENGTH = 0.24
 
-// `overwrite: "auto"` kills only the overlapping x/y properties of active
-// tweens, so the continuous wiggle (rotation) keeps running undisturbed.
+// One reusable tween per property (`quickTo`) absorbs the pointer updates. The
+// release is a separate, disposable tween that `pull` kills: GSAP cannot revive
+// a quickTo tween once another tween's `overwrite` kills it.
 const MAGNET_PULL = {
 	duration: 0.4,
-	ease: "power2.out",
-	overwrite: "auto"
+	ease: "power2.out"
 } satisfies gsap.TweenVars
 
 // Mouse parallax: `quickTo` reuses one tween per property instead of creating
@@ -224,6 +224,8 @@ export class Hero {
 		const labelX = gsap.quickTo(label, "x", MAGNET_PULL)
 		const labelY = gsap.quickTo(label, "y", MAGNET_PULL)
 
+		let releaseTween: gsap.core.Tween | undefined
+
 		// Measured on enter, while the button is at rest. Reading the live rect
 		// mid-pull would chase the already-translated element.
 		let zone = button.getBoundingClientRect()
@@ -237,6 +239,9 @@ export class Hero {
 			const dx = event.clientX - (zone.left + zone.width / 2)
 			const dy = event.clientY - (zone.top + zone.height / 2)
 
+			// A pull supersedes any release still in flight.
+			releaseTween?.kill()
+
 			buttonX(dx * MAGNET_STRENGTH)
 			buttonY(dy * MAGNET_STRENGTH)
 			labelX(dx * MAGNET_LABEL_STRENGTH)
@@ -244,12 +249,11 @@ export class Hero {
 		}
 
 		const release = () => {
-			gsap.to([button, label], {
+			releaseTween = gsap.to([button, label], {
 				x: 0,
 				y: 0,
 				duration: 0.7,
-				ease: "elastic.out(1, 0.4)",
-				overwrite: "auto"
+				ease: "elastic.out(1, 0.4)"
 			})
 		}
 
