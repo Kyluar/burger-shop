@@ -37,23 +37,23 @@ article {
     flex-direction: column;
     gap: 1rem;
 
-    > #title {
+    > .hero-title {
         font: var(--mat-sys-title-large);
         font-size: clamp(3.5rem, 8vi, 6rem);
         line-height: 1.05;
     }
 
-    > #copy,
-    > #actions {
+    > .hero-copy,
+    > .hero-actions {
         // Depth for the 3D line reveal (rotationX / transformOrigin on the Z axis).
         perspective: 500px;
     }
 
-    > #copy {
+    > .hero-copy {
         font: var(--mat-sys-body-large);
     }
 
-    > #actions {
+    > .hero-actions {
         margin-top: 2rem;
         display: flex;
         gap: 2rem;
