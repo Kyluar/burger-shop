@@ -12,6 +12,7 @@ import { MatButtonModule } from "@angular/material/button"
 import gsap from "gsap"
 import { SplitText } from "gsap/SplitText"
 import { LINES_FROM, setupGsap, WORDS_FROM } from "../../shared/animation/gsap"
+import { listen } from "../../shared/animation/listen"
 import { buildWhatsappUrl } from "../../shared/whatsapp-link"
 import { APP_CONFIG } from "../../tokens"
 
@@ -180,14 +181,14 @@ export class Hero {
 		// Scoped to the hero: no work while the pointer is elsewhere on the page.
 		// `passive` keeps scrolling smooth.
 		const scene = this.scene().nativeElement
-		scene.addEventListener("pointermove", move, { passive: true })
-		scene.addEventListener("pointerleave", reset)
-		window.addEventListener("blur", reset)
+		const stopMove = listen(scene, "pointermove", move, { passive: true })
+		const stopLeave = listen(scene, "pointerleave", reset)
+		const stopBlur = listen(window, "blur", reset)
 
 		return () => {
-			scene.removeEventListener("pointermove", move)
-			scene.removeEventListener("pointerleave", reset)
-			window.removeEventListener("blur", reset)
+			stopMove()
+			stopLeave()
+			stopBlur()
 		}
 	}
 
@@ -257,21 +258,21 @@ export class Hero {
 			})
 		}
 
-		button.addEventListener("mousemove", pull)
-		button.addEventListener("mouseleave", release)
+		const stopPull = listen(button, "mousemove", pull)
+		const stopRelease = listen(button, "mouseleave", release)
 		// Scroll doesn't bubble, so listening in the capture phase on `window`
 		// also catches scrollable ancestors. Both events only drop the cache.
-		window.addEventListener("scroll", invalidate, {
+		const stopScroll = listen(window, "scroll", invalidate, {
 			capture: true,
 			passive: true
 		})
-		window.addEventListener("resize", invalidate)
+		const stopResize = listen(window, "resize", invalidate)
 
 		return () => {
-			button.removeEventListener("mousemove", pull)
-			button.removeEventListener("mouseleave", release)
-			window.removeEventListener("scroll", invalidate, { capture: true })
-			window.removeEventListener("resize", invalidate)
+			stopPull()
+			stopRelease()
+			stopScroll()
+			stopResize()
 		}
 	}
 }
