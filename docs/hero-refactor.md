@@ -3,7 +3,7 @@
 Documento de levantamento dos pontos de melhoria de `src/app/components/hero/hero.ts`
 (Angular 22 + GSAP 3.15), com base nas diretrizes do `AGENTS.md` do projeto.
 
-> Atualizado no commit `473ced1` (branch `refactor/hero`). As referências de
+> Atualizado no commit `a2d7ce5` (branch `refactor/hero`). As referências de
 > linha correspondem a esse estado (`hero.ts` com ~277 linhas) — confira antes
 > de executar, elas já mudaram duas vezes desde o levantamento original.
 
@@ -362,19 +362,33 @@ específicos e podem morar na diretiva correspondente.
 `shared/animation/gsap.ts`, junto de `setupGsap()`. `MAGNET_*` e
 `PARALLAX_TWEEN` continuam no componente até a Etapa B.
 
-### 4.6 Cobertura de testes
+### 4.6 Cobertura de testes ✅ *base criada em `a2d7ce5`*
 
-`hero.spec.ts` valida apenas os links. Com as diretivas, é possível testar:
+`hero.spec.ts` validava apenas os links. A base agora cobre:
 
-1. conteúdo visível quando `prefers-reduced-motion: reduce`;
-2. nenhum listener pendurado após `fixture.destroy()`;
-3. magnetismo não registrado em `(pointer: coarse)` — cobre o bug 2.1;
-4. ciclo pull → release → pull continua respondendo — cobre a regressão 2.2.1.
+1. ✅ texto estático, sem split, com `prefers-reduced-motion: reduce`;
+2. ✅ revelação ativa quando a animação é permitida (título dividido em
+   palavras) — cobre de passagem o registro de plugin centralizado (2.6);
+3. ✅ nenhum listener pendurado após `fixture.destroy()`: cada
+   `addEventListener` é conferido contra o `removeEventListener` correspondente;
+4. ✅ magnet não registrado em `(pointer: coarse)` — cobre o bug 2.1;
+5. ✅ apenas os dois links marcados como alvo da revelação;
+6. ⏳ ciclo pull → release → pull: só no browser (jsdom não faz layout).
 
-> Item 4 é difícil de cobrir em jsdom (GSAP depende de transform/estilo). Se não
-> for viável, a verificação fica manual no browser — foi assim que a regressão de
-> `3a365b5` foi encontrada.
->
+Para isso, `src/test-setup.ts` deixou de devolver sempre `matches: false`: o mock
+de `matchMedia` passou a interpretar as queries (`pointer`,
+`prefers-reduced-motion`) com estado controlável por `setMediaState()` e
+`resetMediaState()`. O padrão continua `reducedMotion: true` (página estática),
+então nenhum outro spec mudou de comportamento.
+
+> Armadilha encontrada: no jsdom, `window.addEventListener` é propriedade própria
+> do `window` e **não** é o mesmo método de `EventTarget.prototype` — espiar só o
+> protótipo perde os listeners de `scroll`/`resize`/`blur`.
+
+> Os testes foram validados por mutação: removendo o gate `(pointer: fine)` e o
+> cleanup do `blur`, os casos 3 e 4 falham e nenhum outro quebra.
+
+> Item 6 continua manual — foi assim que a regressão de `3a365b5` foi encontrada.
 > Ao verificar no browser: o rAF do Chrome headless fica limitado a ~1,5 fps, o
 > que faz qualquer leitura de tween parecer errada. Iniciar um screencast pelo
 > DevTools mantém o rAF em ~60 fps; aí dá para disparar
@@ -397,6 +411,7 @@ específicos e podem morar na diretiva correspondente.
 | 7 | Invalidar `zone` em `scroll`/`resize` | robustez | ✅ `293afe9` |
 | 8 | Alvos explícitos na revelação dos botões (em vez de seletor implícito) | robustez | ✅ `0feb50f` |
 | 9 | `ngSrcset` com variantes reais (ou loader) para o LCP | performance | pendente |
+| 10 | Base de testes de animação (`matchMedia` + listeners) | testes | ✅ `a2d7ce5` |
 
 ---
 
@@ -425,7 +440,7 @@ Duas etapas, para revisão incremental:
 - [ ] Criar `hero/directives/parallax.ts`.
 - [ ] Migrar a timeline e o wiggle para o setup de animação compartilhado.
 - [ ] Reduzir `hero.ts` a composição + links.
-- [ ] Ampliar `hero.spec.ts` conforme seção 4.6.
+- [ ] Ampliar `hero.spec.ts` conforme seção 4.6 (a base dos casos 1–5 já existe).
 
 ### Critérios de aceite
 
