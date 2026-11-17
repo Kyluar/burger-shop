@@ -112,9 +112,11 @@ export class Hero {
 				})
 			]
 
-			// Each button behaves as one line for the same reveal effect.
+			// Each button behaves as one line for the same reveal effect. The
+			// attribute marks the targets explicitly: a new link inside `actions`
+			// stays out of the entrance unless it opts in.
 			const reveal = gsap.from(
-				this.actions().nativeElement.querySelectorAll("a"),
+				this.actions().nativeElement.querySelectorAll("[data-reveal-item]"),
 				{
 					...LINES_FROM,
 					delay: 1
