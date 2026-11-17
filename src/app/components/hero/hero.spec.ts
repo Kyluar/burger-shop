@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing"
+import { vi } from "vitest"
+import { resetMediaState, setMediaState } from "../../../test-setup"
 import { buildWhatsappUrl } from "../../shared/whatsapp-link"
 import { APP_CONFIG, AppConfig } from "../../tokens"
 import { Hero } from "./hero"
@@ -12,27 +14,78 @@ const testConfig: AppConfig = {
 	whatsappLinkBase: "https://wa.me"
 }
 
+/**
+ * jsdom gives `window` its own `addEventListener`, so the element listeners
+ * (prototype) and the window listeners need separate spies.
+ */
+const spyOnListeners = (target: EventTarget) => ({
+	added: vi.spyOn(target, "addEventListener"),
+	removed: vi.spyOn(target, "removeEventListener")
+})
+
+/** Reads the registrations that the spy saw for `target` and `type`. */
+const registry = (
+	spy: { mock: { calls: unknown[][]; contexts: unknown[] } },
+	target: EventTarget,
+	type: string
+) => {
+	const handlers: unknown[] = []
+
+	spy.mock.calls.forEach((call, index) => {
+		if (spy.mock.contexts[index] === target && call[0] === type) {
+			handlers.push(call[1])
+		}
+	})
+
+	return handlers
+}
+
 describe("Hero", () => {
 	let fixture: ComponentFixture<Hero>
+	let elements: ReturnType<typeof spyOnListeners>
+	let windowListeners: ReturnType<typeof spyOnListeners>
+
+	const render = async () => {
+		fixture = TestBed.createComponent(Hero)
+		await fixture.whenStable()
+		return fixture
+	}
+
+	const host = () => fixture.nativeElement as HTMLElement
+	const orderButton = () =>
+		host().querySelector('a[aria-label^="Order Now"]') as HTMLAnchorElement
+	const magnetHandlers = () =>
+		registry(elements.added, orderButton(), "mousemove")
 
 	beforeEach(async () => {
+		resetMediaState()
+
+		// The listeners are registered inside `afterNextRender`, so the spies
+		// have to exist before the component is created.
+		elements = spyOnListeners(EventTarget.prototype)
+		windowListeners = spyOnListeners(window)
+
 		await TestBed.configureTestingModule({
 			imports: [Hero],
 			providers: [{ provide: APP_CONFIG, useValue: testConfig }]
 		}).compileComponents()
-
-		fixture = TestBed.createComponent(Hero)
-		await fixture.whenStable()
 	})
 
-	it("should create", () => {
+	afterEach(() => {
+		vi.restoreAllMocks()
+		resetMediaState()
+	})
+
+	it("should create", async () => {
+		await render()
 		expect(fixture.componentInstance).toBeTruthy()
 	})
 
-	it("should render the order link pointing to WhatsApp", () => {
-		const link = (
-			fixture.nativeElement as HTMLElement
-		).querySelector<HTMLAnchorElement>('a[aria-label^="Order Now"]')
+	it("should render the order link pointing to WhatsApp", async () => {
+		await render()
+		const link = host().querySelector<HTMLAnchorElement>(
+			'a[aria-label^="Order Now"]'
+		)
 
 		expect(link?.href).toBe(
 			buildWhatsappUrl(testConfig, { baseUrl: testConfig.whatsappLinkBase })
@@ -41,13 +94,96 @@ describe("Hero", () => {
 		expect(link?.rel).toBe("noopener noreferrer")
 	})
 
-	it("should render the menu link pointing to the digital menu", () => {
-		const link = (
-			fixture.nativeElement as HTMLElement
-		).querySelector<HTMLAnchorElement>('a[aria-label^="View Menu"]')
+	it("should render the menu link pointing to the digital menu", async () => {
+		await render()
+		const link = host().querySelector<HTMLAnchorElement>(
+			'a[aria-label^="View Menu"]'
+		)
 
 		expect(link?.getAttribute("href")).toBe(testConfig.menuUrl)
 		expect(link?.target).toBe("_blank")
 		expect(link?.rel).toBe("noopener noreferrer")
+	})
+
+	it("should only mark the action links as reveal targets", async () => {
+		await render()
+		const marked = host().querySelectorAll(".hero-actions [data-reveal-item]")
+
+		expect(marked).toHaveLength(2)
+		expect([...marked].every((element) => element.tagName === "A")).toBe(true)
+	})
+
+	it("should keep the text static when reduced motion is preferred", async () => {
+		await render()
+		const title = host().querySelector(".hero-title") as HTMLElement
+
+		expect(title.textContent?.trim()).toBe(
+			"SATISFY YOUR BURGER OBSESSION TODAY"
+		)
+		// A split title would gain wrapper elements.
+		expect(title.children).toHaveLength(0)
+	})
+
+	it("should split the title into words when motion is allowed", async () => {
+		setMediaState({ reducedMotion: false })
+		await render()
+		const title = host().querySelector(".hero-title") as HTMLElement
+
+		expect(title.children.length).toBeGreaterThan(1)
+	})
+
+	it("should not attach the pointer effects to coarse pointers", async () => {
+		setMediaState({ pointer: "coarse", reducedMotion: false })
+		await render()
+
+		expect(magnetHandlers()).toEqual([])
+	})
+
+	it("should attach the magnet to the order button for fine pointers", async () => {
+		setMediaState({ pointer: "fine", reducedMotion: false })
+		await render()
+
+		expect(magnetHandlers()).toHaveLength(1)
+	})
+
+	it("should remove every listener it adds when destroyed", async () => {
+		setMediaState({ pointer: "fine", reducedMotion: false })
+		await render()
+
+		const scene = host().querySelector("section") as HTMLElement
+		const button = orderButton()
+		const elementTargets: Array<[EventTarget, string]> = [
+			[scene, "pointermove"],
+			[scene, "pointerleave"],
+			[button, "mousemove"],
+			[button, "mouseleave"]
+		]
+		const windowTypes = ["blur", "scroll", "resize"]
+
+		fixture.destroy()
+
+		for (const [target, type] of elementTargets) {
+			const registered = registry(elements.added, target, type)
+			const released = registry(elements.removed, target, type)
+
+			expect(registered.length, `${type} was never registered`).toBeGreaterThan(
+				0
+			)
+			for (const handler of registered) {
+				expect(released, `${type} was left behind`).toContain(handler)
+			}
+		}
+
+		for (const type of windowTypes) {
+			const registered = registry(windowListeners.added, window, type)
+			const released = registry(windowListeners.removed, window, type)
+
+			expect(registered.length, `${type} was never registered`).toBeGreaterThan(
+				0
+			)
+			for (const handler of registered) {
+				expect(released, `${type} was left behind`).toContain(handler)
+			}
+		}
 	})
 })
