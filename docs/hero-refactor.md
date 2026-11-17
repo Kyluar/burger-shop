@@ -3,8 +3,8 @@
 Documento de levantamento dos pontos de melhoria de `src/app/components/hero/hero.ts`
 (Angular 22 + GSAP 3.15), com base nas diretrizes do `AGENTS.md` do projeto.
 
-> Atualizado no commit `293afe9` (branch `refactor/hero`). As referências de
-> linha correspondem a esse estado (`hero.ts` com ~296 linhas) — confira antes
+> Atualizado no commit `473ced1` (branch `refactor/hero`). As referências de
+> linha correspondem a esse estado (`hero.ts` com ~277 linhas) — confira antes
 > de executar, elas já mudaram duas vezes desde o levantamento original.
 
 ---
@@ -20,17 +20,17 @@ O componente funciona, mas acumula cinco responsabilidades distintas:
 4. Interação de pointer: magnetismo do botão.
 5. Interação de pointer: parallax das camadas.
 
-O arquivo tem ~296 linhas e o componente conhece a estrutura do DOM, o ciclo de
+O arquivo tem ~277 linhas e o componente conhece a estrutura do DOM, o ciclo de
 vida e a coreografia das animações ao mesmo tempo. Isso dificulta teste, reuso
 e manutenção, além de introduzir bugs de comportamento em dispositivos touch.
 
 | Métrica | Atual | Alvo |
 | --- | --- | --- |
-| Linhas em `hero.ts` | ~296 | ~40–60 |
+| Linhas em `hero.ts` | ~277 | ~40–60 |
 | `viewChild` no componente | 8 | 0–2 |
 | `addEventListener` manuais | 7 | 0 |
 | Pontos de cleanup independentes | 3 | 1 (`gsap.context`) |
-| Presets de animação no componente | 5 constantes | 0 |
+| Presets de animação no componente | 4 constantes | 0 |
 
 ---
 
@@ -142,15 +142,26 @@ dimensões sem ouvir `resize` ainda introduziria staleness.
 o ganho viria de coalescer os eventos em `requestAnimationFrame`, não de
 cachear dimensões.
 
-### 2.6 `gsap.registerPlugin()` no escopo do módulo
+### 2.6 `gsap.registerPlugin()` no escopo do módulo ✅ *corrigido em `473ced1`*
 
 `hero.ts:19` executa o registro como efeito colateral de import.
 
 Problemas: roda em testes que não animam, atrapalha tree-shaking e quebra se o
 app passar a usar SSR/prerender (`SplitText` depende de DOM).
 
-**Correção:** centralizar em `src/app/animation/gsap.ts`, chamado uma única vez
+**Correção:** centralizar em `shared/animation/gsap.ts`, chamado uma única vez
 no bootstrap (ex.: `provideAppInitializer` no `app.config.ts`).
+
+**Resolução:** o registro e os presets (`WORDS_FROM`, `LINES_FROM`) foram para
+`shared/animation/gsap.ts`. Em vez de `provideAppInitializer`, o registro virou
+`setupGsap()`, idempotente e chamado no início de `animate()` — o que remove o
+efeito colateral de import e garante que nenhum plugin seja registrado antes do
+primeiro render. O `provideAppInitializer` fica reservado para quando (e se)
+entrar SSR, junto de uma guarda de plataforma.
+
+> Nota de bundle: como o `Hero` é importado de forma eager em `app.ts`, o gsap
+> continua no bundle inicial hoje. O ganho de code-splitting só aparece quando
+> o hero virar lazy — o que a centralização já deixa pronto.
 
 ---
 
@@ -173,7 +184,7 @@ src/app/components/hero/
     magnetic.ts                # pull do botão + label
     parallax.ts                # camadas com profundidade
 src/app/shared/animation/
-  gsap.ts                      # registerPlugin + presets (WORDS_FROM, LINES_FROM)
+  gsap.ts                      # setupGsap() + presets (WORDS_FROM, LINES_FROM)
   listen.ts                    # helper de listener com cleanup
 ```
 
@@ -341,11 +352,15 @@ loader logo abaixo).
 > `ngSrcset` apontando para variantes (ex.:
 > `ngSrcset="burger_1-512.png 512w, burger_1.png 1024w"`) ou um loader de CDN.
 
-### 4.5 Presets genéricos dentro do componente
+### 4.5 Presets genéricos dentro do componente ✅ *corrigido em `473ced1`*
 
 `WORDS_FROM` e `LINES_FROM` são presets reutilizáveis, não específicos do hero —
 devem ir para `shared/animation/gsap.ts`. `MAGNET_*` e `PARALLAX_TWEEN` são
 específicos e podem morar na diretiva correspondente.
+
+**Resolução:** `WORDS_FROM` e `LINES_FROM` foram para
+`shared/animation/gsap.ts`, junto de `setupGsap()`. `MAGNET_*` e
+`PARALLAX_TWEEN` continuam no componente até a Etapa B.
 
 ### 4.6 Cobertura de testes
 
@@ -376,7 +391,8 @@ específicos e podem morar na diretiva correspondente.
 | 2.1 | Não deixar `overwrite` matar o tween do `quickTo` | bug | ✅ `3a365b5` |
 | 3 | Extrair `magnetic`, `parallax`, `splitTextReveal` | arquitetura | pendente |
 | 4 | `listen()`/`host` + `gsap.context()` | arquitetura | pendente |
-| 5 | Timeline + `CustomWiggle.create` + `registerPlugin` central | legibilidade | pendente |
+| 5 | `registerPlugin` central + presets compartilhados | legibilidade | ✅ `473ced1` |
+| 5.1 | Timeline + `CustomWiggle.create` | legibilidade | pendente |
 | 6 | `alt`, `sizes`, remover IDs do CSS | a11y/LCP | ✅ `e4fc75f` `4fefffd` |
 | 7 | Invalidar `zone` em `scroll`/`resize` | robustez | ✅ `293afe9` |
 | 8 | Alvos explícitos na revelação dos botões (em vez de seletor implícito) | robustez | ✅ `0feb50f` |
@@ -395,7 +411,7 @@ Duas etapas, para revisão incremental:
 - [x] Marcar alvos explícitos na revelação dos botões. (`0feb50f`)
 - [x] Remedir `zone` em `scroll`/`resize`. (`293afe9`)
 - [x] ~~Cachear dimensões da janela no parallax~~ — descartado: `window.innerWidth` não força reflow.
-- [ ] Centralizar `registerPlugin` e presets.
+- [x] Centralizar `registerPlugin` e presets. (`473ced1`)
 - [x] Corrigir `alt` e adicionar `sizes` (sem valores em `px`). (`4fefffd`)
 - [ ] `ngSrcset` com variantes reais — `sizes` sozinho não gera `srcset` sem loader.
 - [x] Remover IDs do CSS/HTML. (`e4fc75f`)
