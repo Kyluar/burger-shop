@@ -3,9 +3,9 @@
 Documento de levantamento dos pontos de melhoria de `src/app/components/hero/hero.ts`
 (Angular 22 + GSAP 3.15), com base nas diretrizes do `AGENTS.md` do projeto.
 
-> Atualizado no commit `3a365b5` (branch `refactor/hero`). As referências de
-> linha correspondem a esse estado — confira antes de executar, elas já mudaram
-> uma vez desde o levantamento original.
+> Atualizado no commit `293afe9` (branch `refactor/hero`). As referências de
+> linha correspondem a esse estado (`hero.ts` com ~296 linhas) — confira antes
+> de executar, elas já mudaram duas vezes desde o levantamento original.
 
 ---
 
@@ -20,15 +20,15 @@ O componente funciona, mas acumula cinco responsabilidades distintas:
 4. Interação de pointer: magnetismo do botão.
 5. Interação de pointer: parallax das camadas.
 
-O arquivo tem ~270 linhas e o componente conhece a estrutura do DOM, o ciclo de
+O arquivo tem ~296 linhas e o componente conhece a estrutura do DOM, o ciclo de
 vida e a coreografia das animações ao mesmo tempo. Isso dificulta teste, reuso
 e manutenção, além de introduzir bugs de comportamento em dispositivos touch.
 
 | Métrica | Atual | Alvo |
 | --- | --- | --- |
-| Linhas em `hero.ts` | ~270 | ~40–60 |
+| Linhas em `hero.ts` | ~296 | ~40–60 |
 | `viewChild` no componente | 8 | 0–2 |
-| `addEventListener` manuais | 6 (3 pares) | 0 |
+| `addEventListener` manuais | 7 | 0 |
 | Pontos de cleanup independentes | 3 | 1 (`gsap.context`) |
 | Presets de animação no componente | 5 constantes | 0 |
 
@@ -88,7 +88,7 @@ descartável é o release, nunca o do `quickTo`.
 **Lição para a Etapa B:** qualquer `overwrite` que toque propriedades animadas
 precisa de verificação em runtime. `tsc` e Vitest não pegam isso.
 
-### 2.3 `querySelectorAll("a")` acopla a animação ao markup
+### 2.3 `querySelectorAll("a")` acopla a animação ao markup ✅ *corrigido em `0feb50f`*
 
 `hero.ts:117` anima `this.actions().nativeElement.querySelectorAll("a")`.
 
@@ -103,7 +103,11 @@ entrada, inclusive um link aninhado vindo de um componente filho.
 usar `viewChildren`. Se ficar no seletor, `:scope > a` é mais estrito que
 `querySelectorAll("a")` e que `children`.
 
-### 2.4 `zone` é medido apenas no `mouseenter`
+**Resolução:** os dois links carregam `data-reveal-item` e a revelação usa
+`querySelectorAll("[data-reveal-item]")`. Um link novo dentro de `.hero-actions`
+só entra na entrada se optar pelo atributo.
+
+### 2.4 `zone` é medido apenas no `mouseenter` ✅ *corrigido em `293afe9`*
 
 `hero.ts:229–234` mede o `boundingClientRect` uma vez, na entrada do ponteiro.
 
@@ -118,6 +122,12 @@ pull puxa para a posição errada.
 **Correção:** medir o retângulo descontando o `x`/`y` atual aplicado pelo GSAP
 (para funcionar mesmo com o botão deslocado) e invalidar a medição em
 `scroll`/`resize` — sem leitura de layout dentro do `mousemove`.
+
+**Resolução:** o centro é medido sob demanda no primeiro `pull` e o `x`/`y`
+atual do GSAP é descontado do retângulo. `scroll` (fase de captura, para pegar
+ancestrais roláveis) e `resize` apenas descartam o cache; a próxima leitura é o
+primeiro `mousemove` que precise dele. O listener de `mouseenter` deixou de
+existir.
 
 ### 2.5 Leituras de `window.innerWidth` por `pointermove` ❎ *descartado após verificação*
 
@@ -181,10 +191,11 @@ Com isso:
 <h1 appSplitTextReveal="words">...</h1>
 ```
 
-### 3.2 Listeners manuais triplicados
+### 3.2 Listeners manuais espalhados
 
-Três pares `addEventListener`/`removeEventListener` com strings soltas
-(`hero.ts:200–207` e `hero.ts:260–267`). Duas alternativas:
+Sete `addEventListener`/`removeEventListener` manuais, com strings soltas: três
+no parallax (`pointermove`, `pointerleave`, `blur`) e quatro no magnetismo
+(`mousemove`, `mouseleave`, `scroll`, `resize`). Duas alternativas:
 
 - **Diretivas com `host`** para eventos de elemento — alinhado ao `AGENTS.md`
   (nada de `@HostListener`), e o Angular remove os listeners no destroy:
@@ -283,7 +294,7 @@ tl.eventCallback("onComplete", () => wiggle.play())
 `CustomWiggle.create("heroWiggle", { wiggles: 8, type: "easeOut" })` no setup
 central e `ease: "heroWiggle"` — mais legível e sem parse por criação.
 
-### 4.3 IDs usados como seletores de CSS
+### 4.3 IDs usados como seletores de CSS ✅ *corrigido em `e4fc75f`*
 
 `hero.html` define `id="title"`, `id="copy"` e `id="actions"`, e o `hero.scss`
 usa `> #title`, `> #copy`, `> #actions`.
@@ -292,7 +303,11 @@ IDs precisam ser únicos no documento e elevam a especificidade sem necessidade.
 Os `#refs` de template já bastam para o TypeScript; os `id` podem sair e o SCSS
 usar classes (ex.: `.hero-title`).
 
-### 4.4 Acessibilidade da imagem
+**Resolução:** os `id` saíram do template e o SCSS passou a usar
+`.hero-title`, `.hero-copy` e `.hero-actions`. Nenhum outro ponto dependia dos
+ids (sem `aria-labelledby`, `getElementById` ou seletor nos testes).
+
+### 4.4 Acessibilidade da imagem ✅ *corrigido em `4fefffd`*
 
 `hero.html:30`:
 
@@ -305,14 +320,26 @@ usar classes (ex.: `.hero-title`).
 - Se a imagem é decorativa, o correto é `alt=""`; se é conteúdo, descrever o
   produto (ex.: `alt="Hambúrguer artesanal com queijo derretido e bacon"`).
 
-Além disso, é o LCP da página e está com `fill`: adicionar `sizes` para o
-Angular gerar o `srcset` responsivo automaticamente.
+Além disso, é o LCP da página e está com `fill`: adicionar `sizes` deixa a
+dica de largura correta para quando o `srcset` existir (veja a ressalva sobre o
+loader logo abaixo).
 
 > Atenção: o Angular 22 rejeita `sizes` com valores em `px` quando não há
 > `ngSrcset` — erro `NG02952` (`assertNoComplexSizes`). Ou seja,
 > `sizes="(max-width: 1280px) 100vw, 1024px"` **lança em runtime**. Use só
 > unidades responsivas, ex.:
 > `sizes="(max-width: 1280px) 100vw, 64rem"`.
+
+**Resolução:** `alt=""` (imagem tratada como decorativa) e
+`sizes="(max-width: 1280px) 100vw, 64rem"`.
+
+> Correção após verificar no browser: **`sizes` sozinho não gera `srcset`**. O
+> `NgOptimizedImage` só gera quando `canGenerateSrcset()` é verdadeiro, e isso
+> exige um `ImageLoader` registrado (`common.mjs:980–985`). Como o app usa o
+> `noopImageLoader` padrão, o `srcset` continua `null` e o ganho de download não
+> acontece — o `sizes` só fica preparado. A melhoria real de LCP exige
+> `ngSrcset` apontando para variantes (ex.:
+> `ngSrcset="burger_1-512.png 512w, burger_1.png 1024w"`) ou um loader de CDN.
 
 ### 4.5 Presets genéricos dentro do componente
 
@@ -332,6 +359,11 @@ específicos e podem morar na diretiva correspondente.
 > Item 4 é difícil de cobrir em jsdom (GSAP depende de transform/estilo). Se não
 > for viável, a verificação fica manual no browser — foi assim que a regressão de
 > `3a365b5` foi encontrada.
+>
+> Ao verificar no browser: o rAF do Chrome headless fica limitado a ~1,5 fps, o
+> que faz qualquer leitura de tween parecer errada. Iniciar um screencast pelo
+> DevTools mantém o rAF em ~60 fps; aí dá para disparar
+> `mouseenter`/`mousemove`/`mouseleave` sintéticos e comparar o `transform`.
 
 ---
 
@@ -345,9 +377,10 @@ específicos e podem morar na diretiva correspondente.
 | 3 | Extrair `magnetic`, `parallax`, `splitTextReveal` | arquitetura | pendente |
 | 4 | `listen()`/`host` + `gsap.context()` | arquitetura | pendente |
 | 5 | Timeline + `CustomWiggle.create` + `registerPlugin` central | legibilidade | pendente |
-| 6 | `alt`, `sizes`, remover IDs do CSS | a11y/LCP | pendente |
-| 7 | Invalidar `zone` em `scroll`/`resize` | robustez | pendente |
-| 8 | Alvos explícitos na revelação dos botões (em vez de seletor implícito) | robustez | pendente |
+| 6 | `alt`, `sizes`, remover IDs do CSS | a11y/LCP | ✅ `e4fc75f` `4fefffd` |
+| 7 | Invalidar `zone` em `scroll`/`resize` | robustez | ✅ `293afe9` |
+| 8 | Alvos explícitos na revelação dos botões (em vez de seletor implícito) | robustez | ✅ `0feb50f` |
+| 9 | `ngSrcset` com variantes reais (ou loader) para o LCP | performance | pendente |
 
 ---
 
@@ -359,12 +392,13 @@ Duas etapas, para revisão incremental:
 
 - [x] Restringir `magnetize()` a `(pointer: fine)`. (`095a88c`)
 - [x] Trocar `gsap.to` por `quickTo` no magnetismo. (`bd89eda`)
-- [ ] Marcar alvos explícitos na revelação dos botões.
-- [ ] Remedir `zone` em `scroll`/`resize`.
+- [x] Marcar alvos explícitos na revelação dos botões. (`0feb50f`)
+- [x] Remedir `zone` em `scroll`/`resize`. (`293afe9`)
 - [x] ~~Cachear dimensões da janela no parallax~~ — descartado: `window.innerWidth` não força reflow.
 - [ ] Centralizar `registerPlugin` e presets.
-- [ ] Corrigir `alt` e adicionar `sizes` (sem valores em `px`).
-- [ ] Remover IDs do CSS/HTML.
+- [x] Corrigir `alt` e adicionar `sizes` (sem valores em `px`). (`4fefffd`)
+- [ ] `ngSrcset` com variantes reais — `sizes` sozinho não gera `srcset` sem loader.
+- [x] Remover IDs do CSS/HTML. (`e4fc75f`)
 - [x] Não deixar `overwrite` matar o tween do `quickTo`. (`3a365b5`)
 
 ### Etapa B — extração em diretivas
