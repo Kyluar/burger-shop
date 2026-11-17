@@ -1,17 +1,10 @@
-import {
-	afterNextRender,
-	DestroyRef,
-	Directive,
-	ElementRef,
-	inject,
-	input
-} from "@angular/core"
+import { Directive, ElementRef, inject, input } from "@angular/core"
 import gsap from "gsap"
 import { SplitText } from "gsap/SplitText"
+import { animateInContext } from "../../../shared/animation/context"
 import {
 	LINES_FROM,
 	MOTION_QUERY,
-	setupGsap,
 	WORDS_FROM
 } from "../../../shared/animation/gsap"
 
@@ -30,23 +23,20 @@ export class SplitTextReveal {
 	readonly delay = input(0.1)
 
 	private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
-	private readonly destroyRef = inject(DestroyRef)
 
 	constructor() {
-		afterNextRender(() => this.attach())
+		animateInContext(() => this.animate())
 	}
 
-	private attach() {
-		setupGsap()
-
+	private animate() {
 		const mm = gsap.matchMedia()
-
-		this.destroyRef.onDestroy(() => mm.revert())
 
 		mm.add(MOTION_QUERY, () => {
 			const mode = this.mode()
 
-			const split = SplitText.create(this.host.nativeElement, {
+			// Both the split and the entrance tween land in the active context,
+			// so reverting it restores the original text markup.
+			SplitText.create(this.host.nativeElement, {
 				type: mode,
 				autoSplit: true,
 				onSplit: (self) =>
@@ -55,8 +45,6 @@ export class SplitTextReveal {
 						delay: this.delay()
 					})
 			})
-
-			return () => split.revert()
 		})
 	}
 }

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing"
+import gsap from "gsap"
 import { vi } from "vitest"
 import { resetMediaState, setMediaState } from "../../../test-setup"
 import { buildWhatsappUrl } from "../../shared/whatsapp-link"
@@ -144,6 +145,28 @@ describe("Hero", () => {
 		await render()
 
 		expect(magnetHandlers()).toHaveLength(1)
+	})
+
+	it("should revert the tweens and the split markup when destroyed", async () => {
+		setMediaState({ pointer: "fine", reducedMotion: false })
+		await render()
+
+		const figure = host().querySelector("figure") as HTMLElement
+		const title = host().querySelector(".hero-title") as HTMLElement
+
+		// `quickTo` creates its tween up front, and the split wraps every word.
+		expect(gsap.getTweensOf(figure).length).toBeGreaterThan(0)
+		expect(title.children.length).toBeGreaterThan(1)
+
+		fixture.destroy()
+
+		expect(gsap.getTweensOf(figure)).toHaveLength(0)
+
+		const restored = host().querySelector(".hero-title") as HTMLElement
+		expect(restored.children).toHaveLength(0)
+		expect(restored.textContent?.trim()).toBe(
+			"SATISFY YOUR BURGER OBSESSION TODAY"
+		)
 	})
 
 	it("should remove every listener it adds when destroyed", async () => {

@@ -1,12 +1,7 @@
-import {
-	afterNextRender,
-	DestroyRef,
-	Directive,
-	ElementRef,
-	inject
-} from "@angular/core"
+import { Directive, ElementRef, inject } from "@angular/core"
 import gsap from "gsap"
-import { MOTION_QUERY, setupGsap } from "../../../shared/animation/gsap"
+import { animateInContext } from "../../../shared/animation/context"
+import { MOTION_QUERY } from "../../../shared/animation/gsap"
 
 /**
  * Wiggle loop from the GSAP demo. It starts paused so it never competes with the
@@ -17,22 +12,17 @@ export class Wiggle {
 	private tween: gsap.core.Tween | undefined
 
 	private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
-	private readonly destroyRef = inject(DestroyRef)
 
 	constructor() {
-		afterNextRender(() => this.attach())
+		animateInContext(() => this.animate())
 	}
 
 	play() {
 		this.tween?.play()
 	}
 
-	private attach() {
-		setupGsap()
-
+	private animate() {
 		const mm = gsap.matchMedia()
-
-		this.destroyRef.onDestroy(() => mm.revert())
 
 		mm.add(MOTION_QUERY, () => {
 			this.tween = gsap.to(this.host.nativeElement, {
@@ -43,6 +33,7 @@ export class Wiggle {
 				paused: true
 			})
 
+			// The context reverts the tween; this only drops the stale reference.
 			return () => {
 				this.tween = undefined
 			}

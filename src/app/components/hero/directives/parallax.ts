@@ -1,13 +1,7 @@
-import {
-	afterNextRender,
-	DestroyRef,
-	Directive,
-	ElementRef,
-	inject,
-	input
-} from "@angular/core"
+import { Directive, ElementRef, inject, input } from "@angular/core"
 import gsap from "gsap"
-import { POINTER_MOTION_QUERY, setupGsap } from "../../../shared/animation/gsap"
+import { animateInContext } from "../../../shared/animation/context"
+import { POINTER_MOTION_QUERY } from "../../../shared/animation/gsap"
 import { listen } from "../../../shared/animation/listen"
 
 export type ParallaxDepth = { x: number; y: number }
@@ -38,24 +32,19 @@ export class ParallaxLayer {
 @Directive({ selector: "[appParallax]" })
 export class Parallax {
 	private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
-	private readonly destroyRef = inject(DestroyRef)
 	// Filled by the layers themselves, in template order.
 	private readonly layers: ParallaxLayer[] = []
 
 	constructor() {
-		afterNextRender(() => this.attach())
+		animateInContext(() => this.animate())
 	}
 
 	register(layer: ParallaxLayer) {
 		this.layers.push(layer)
 	}
 
-	private attach() {
-		setupGsap()
-
+	private animate() {
 		const mm = gsap.matchMedia()
-
-		this.destroyRef.onDestroy(() => mm.revert())
 
 		mm.add(POINTER_MOTION_QUERY, () => {
 			const layers = this.layers.map((layer) => ({

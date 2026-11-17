@@ -1,17 +1,7 @@
-import {
-	afterNextRender,
-	DestroyRef,
-	Directive,
-	ElementRef,
-	inject,
-	output
-} from "@angular/core"
+import { Directive, ElementRef, inject, output } from "@angular/core"
 import gsap from "gsap"
-import {
-	LINES_FROM,
-	MOTION_QUERY,
-	setupGsap
-} from "../../../shared/animation/gsap"
+import { animateInContext } from "../../../shared/animation/context"
+import { LINES_FROM, MOTION_QUERY } from "../../../shared/animation/gsap"
 
 /**
  * Reveals the children marked with `data-reveal-item` as if each one were a
@@ -24,18 +14,13 @@ export class RevealItems {
 	readonly revealed = output<void>()
 
 	private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
-	private readonly destroyRef = inject(DestroyRef)
 
 	constructor() {
-		afterNextRender(() => this.attach())
+		animateInContext(() => this.animate())
 	}
 
-	private attach() {
-		setupGsap()
-
+	private animate() {
 		const mm = gsap.matchMedia()
-
-		this.destroyRef.onDestroy(() => mm.revert())
 
 		mm.add(MOTION_QUERY, () => {
 			const tween = gsap.from(

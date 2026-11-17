@@ -1,13 +1,7 @@
-import {
-	afterNextRender,
-	DestroyRef,
-	Directive,
-	ElementRef,
-	inject,
-	input
-} from "@angular/core"
+import { Directive, ElementRef, inject, input } from "@angular/core"
 import gsap from "gsap"
-import { POINTER_MOTION_QUERY, setupGsap } from "../../../shared/animation/gsap"
+import { animateInContext } from "../../../shared/animation/context"
+import { POINTER_MOTION_QUERY } from "../../../shared/animation/gsap"
 import { listen } from "../../../shared/animation/listen"
 
 // The button follows the cursor at full strength while the label trails behind
@@ -37,18 +31,13 @@ export class Magnetic {
 	readonly magnetLabel = input.required<HTMLElement>()
 
 	private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
-	private readonly destroyRef = inject(DestroyRef)
 
 	constructor() {
-		afterNextRender(() => this.attach())
+		animateInContext(() => this.animate())
 	}
 
-	private attach() {
-		setupGsap()
-
+	private animate() {
 		const mm = gsap.matchMedia()
-
-		this.destroyRef.onDestroy(() => mm.revert())
 
 		mm.add(POINTER_MOTION_QUERY, () => {
 			const button = this.host.nativeElement
