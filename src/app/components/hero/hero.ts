@@ -220,7 +220,8 @@ export class Hero {
 		const label = this.orderLabel().nativeElement
 
 		// One reusable tween per property, so pointermove never allocates a new
-		// tween. `overwrite: "auto"` still lets a pull cancel the release.
+		// tween. The release is the disposable side: `pull` kills it, never the
+		// other way around (GSAP cannot revive a quickTo tween that dies).
 		const buttonX = gsap.quickTo(button, "x", MAGNET_PULL)
 		const buttonY = gsap.quickTo(button, "y", MAGNET_PULL)
 		const labelX = gsap.quickTo(label, "x", MAGNET_PULL)
@@ -228,18 +229,34 @@ export class Hero {
 
 		let releaseTween: gsap.core.Tween | undefined
 
-		// Measured on enter, while the button is at rest. Reading the live rect
-		// mid-pull would chase the already-translated element.
-		let zone = button.getBoundingClientRect()
+		// Center of the button at rest. The live rect already includes the pull
+		// translation, so the current x/y has to come off it — otherwise the zone
+		// drifts whenever the pointer re-enters while the button is still
+		// springing back.
+		let center: { x: number; y: number } | undefined
 
 		const measure = () => {
-			zone = button.getBoundingClientRect()
+			const rect = button.getBoundingClientRect()
+
+			return {
+				x: rect.left + rect.width / 2 - Number(gsap.getProperty(button, "x")),
+				y: rect.top + rect.height / 2 - Number(gsap.getProperty(button, "y"))
+			}
+		}
+
+		// Scrolling or resizing moves the button under the pointer, so the cached
+		// center is dropped instead of measured here: the layout is only read on
+		// the next move that actually needs it.
+		const invalidate = () => {
+			center = undefined
 		}
 
 		// Same math as the demo's gsap.utils.mapRange(): distance from center.
 		const pull = (event: MouseEvent) => {
-			const dx = event.clientX - (zone.left + zone.width / 2)
-			const dy = event.clientY - (zone.top + zone.height / 2)
+			center ??= measure()
+
+			const dx = event.clientX - center.x
+			const dy = event.clientY - center.y
 
 			// A pull supersedes any release still in flight.
 			releaseTween?.kill()
@@ -259,14 +276,21 @@ export class Hero {
 			})
 		}
 
-		button.addEventListener("mouseenter", measure)
 		button.addEventListener("mousemove", pull)
 		button.addEventListener("mouseleave", release)
+		// Scroll doesn't bubble, so listening in the capture phase on `window`
+		// also catches scrollable ancestors. Both events only drop the cache.
+		window.addEventListener("scroll", invalidate, {
+			capture: true,
+			passive: true
+		})
+		window.addEventListener("resize", invalidate)
 
 		return () => {
-			button.removeEventListener("mouseenter", measure)
 			button.removeEventListener("mousemove", pull)
 			button.removeEventListener("mouseleave", release)
+			window.removeEventListener("scroll", invalidate, { capture: true })
+			window.removeEventListener("resize", invalidate)
 		}
 	}
 }
