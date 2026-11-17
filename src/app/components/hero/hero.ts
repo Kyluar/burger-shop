@@ -10,31 +10,10 @@ import {
 } from "@angular/core"
 import { MatButtonModule } from "@angular/material/button"
 import gsap from "gsap"
-import { CustomEase } from "gsap/CustomEase"
-import { CustomWiggle } from "gsap/CustomWiggle"
 import { SplitText } from "gsap/SplitText"
+import { LINES_FROM, setupGsap, WORDS_FROM } from "../../shared/animation/gsap"
 import { buildWhatsappUrl } from "../../shared/whatsapp-link"
 import { APP_CONFIG } from "../../tokens"
-
-gsap.registerPlugin(SplitText, CustomEase, CustomWiggle)
-
-const WORDS_FROM = {
-	y: -100,
-	opacity: 0,
-	rotation: "random(-80, 80)",
-	duration: 1,
-	ease: "back",
-	stagger: 0.15
-} satisfies gsap.TweenVars
-
-const LINES_FROM = {
-	rotationX: -100,
-	transformOrigin: "50% 50% -160px",
-	opacity: 0,
-	duration: 1,
-	ease: "power3",
-	stagger: 0.25
-} satisfies gsap.TweenVars
 
 // Magnetic demo: the button follows the cursor at full strength while the
 // label trails behind for a parallax feel.
@@ -92,6 +71,8 @@ export class Hero {
 
 	/** Splits the copy into units and reveals them, matching the SplitText demo. */
 	private animate() {
+		setupGsap()
+
 		const mm = gsap.matchMedia()
 
 		this.destroyRef.onDestroy(() => mm.revert())

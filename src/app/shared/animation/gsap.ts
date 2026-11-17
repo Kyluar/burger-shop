@@ -1,0 +1,39 @@
+import gsap from "gsap"
+import { CustomEase } from "gsap/CustomEase"
+import { CustomWiggle } from "gsap/CustomWiggle"
+import { SplitText } from "gsap/SplitText"
+
+let registered = false
+
+/**
+ * Registers the plugins the animations depend on. Called from the first setup
+ * instead of running as an import side effect: nothing is registered on pages
+ * that don't animate, and `registerPlugin` is idempotent, so the guard only
+ * avoids the repeated call.
+ */
+export const setupGsap = () => {
+	if (registered) return
+
+	registered = true
+	gsap.registerPlugin(SplitText, CustomEase, CustomWiggle)
+}
+
+// Entrance presets shared by every text reveal. Importers still get the type
+// check from `TweenVars`.
+export const WORDS_FROM = {
+	y: -100,
+	opacity: 0,
+	rotation: "random(-80, 80)",
+	duration: 1,
+	ease: "back",
+	stagger: 0.15
+} satisfies gsap.TweenVars
+
+export const LINES_FROM = {
+	rotationX: -100,
+	transformOrigin: "50% 50% -160px",
+	opacity: 0,
+	duration: 1,
+	ease: "power3",
+	stagger: 0.25
+} satisfies gsap.TweenVars
