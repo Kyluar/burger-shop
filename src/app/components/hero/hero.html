@@ -1,14 +1,17 @@
-<section #scene>
-  <article #article>
-    <h1 #title class="hero-title">SATISFY YOUR BURGER OBSESSION TODAY</h1>
-    <p #copy class="hero-copy">
+<section appParallax>
+  <article appParallaxLayer [depth]="{ x: -12, y: -10 }">
+    <h1 class="hero-title" appSplitTextReveal="words">SATISFY YOUR BURGER OBSESSION TODAY</h1>
+    <p class="hero-copy" appSplitTextReveal="lines" [delay]="0.5">
       Welcome to our Burger Paradise, where every bite is a journey into flavor perfection! Indulge
       in a symphony of premium ingredients, expertly crafted patties, and mouthwatering sauces.
     </p>
-    <div #actions class="hero-actions">
+    <div class="hero-actions" appRevealItems (revealed)="wiggle.play()">
       <a
-        #orderButton
+        #wiggle="appWiggle"
+        appWiggle
+        appMagnetic
         data-reveal-item
+        [magnetLabel]="orderLabel"
         [href]="whatsappUrl"
         target="_blank"
         rel="noopener noreferrer"
@@ -28,7 +31,7 @@
       >
     </div>
   </article>
-  <figure #figure>
+  <figure appParallaxLayer [depth]="{ x: 34, y: 26 }">
     <img ngSrc="burger_1.png" fill priority alt="" sizes="(max-width: 1280px) 100vw, 64rem" />
   </figure>
 </section>

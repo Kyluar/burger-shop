@@ -18,6 +18,10 @@ export const setupGsap = () => {
 	gsap.registerPlugin(SplitText, CustomEase, CustomWiggle)
 }
 
+// Media queries shared by the animated effects.
+export const MOTION_QUERY = "(prefers-reduced-motion: no-preference)"
+export const POINTER_MOTION_QUERY = `(pointer: fine) and ${MOTION_QUERY}`
+
 // Entrance presets shared by every text reveal. Importers still get the type
 // check from `TweenVars`.
 export const WORDS_FROM = {
