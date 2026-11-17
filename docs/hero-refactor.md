@@ -3,9 +3,11 @@
 Documento de levantamento dos pontos de melhoria de `src/app/components/hero/hero.ts`
 (Angular 22 + GSAP 3.15), com base nas diretrizes do `AGENTS.md` do projeto.
 
-> Atualizado no commit `a2d7ce5` (branch `refactor/hero`). As referências de
-> linha correspondem a esse estado (`hero.ts` com ~277 linhas) — confira antes
-> de executar, elas já mudaram duas vezes desde o levantamento original.
+> Atualizado no commit `7388e27` (branch `refactor/hero`). As referências de
+> linha das seções 2–4 descrevem o estado **anterior** à Etapa B
+> (`hero.ts` com ~277 linhas, commit `f308aa0`); o levantamento original tinha
+> ainda outro número. Confira antes de executar — o `hero.ts` atual tem 34
+> linhas, porque o código migrou para `hero/directives/`.
 
 ---
 
@@ -20,17 +22,19 @@ O componente funciona, mas acumula cinco responsabilidades distintas:
 4. Interação de pointer: magnetismo do botão.
 5. Interação de pointer: parallax das camadas.
 
-O arquivo tem ~277 linhas e o componente conhece a estrutura do DOM, o ciclo de
-vida e a coreografia das animações ao mesmo tempo. Isso dificulta teste, reuso
-e manutenção, além de introduzir bugs de comportamento em dispositivos touch.
+No levantamento, o arquivo tinha ~277 linhas e o componente conhecia a
+estrutura do DOM, o ciclo de vida e a coreografia das animações ao mesmo tempo.
+Isso dificultava teste, reuso e manutenção, além de introduzir bugs de
+comportamento em dispositivos touch. Depois da Etapa B, `hero.ts` ficou só com
+os links e a composição.
 
-| Métrica | Atual | Alvo |
-| --- | --- | --- |
-| Linhas em `hero.ts` | ~277 | ~40–60 |
-| `viewChild` no componente | 8 | 0–2 |
-| `addEventListener` manuais | 7 | 0 |
-| Pontos de cleanup independentes | 3 | 1 (`gsap.context`) |
-| Presets de animação no componente | 4 constantes | 0 |
+| Métrica | Antes | Alvo | Depois |
+| --- | --- | --- | --- |
+| Linhas em `hero.ts` | ~277 | ~40–60 | 34 |
+| `viewChild` no componente | 8 | 0–2 | 0 |
+| `addEventListener` manuais | 7 | 0 | 0 |
+| Pontos de cleanup independentes | 3 | 1 (`gsap.context`) | 1 por diretiva (`animateInContext`) |
+| Presets de animação no componente | 4 constantes | 0 | 0 |
 
 ---
 
@@ -50,8 +54,10 @@ toque, porque o `release` não é garantido. O parallax já se protege com
 **Correção mínima:** mover a chamada para
 `mm.add("(pointer: fine) and (prefers-reduced-motion: no-preference)", ...)`.
 
-**Resolução:** magnet e parallax agora dividem um único `mm.add` com a query de
-ponteiro fino, e o cleanup devolve os dois `stop*()`.
+**Resolução:** magnet e parallax passaram a dividir um único `mm.add` com a
+query de ponteiro fino. Na Etapa B eles voltaram a ser diretivas separadas, mas
+ambas usam `POINTER_MOTION_QUERY` (`(pointer: fine) and (prefers-reduced-motion:
+no-preference)`), então a proteção continua.
 
 ### 2.2 `pull()` cria dois tweens novos a cada `mousemove` ✅ *corrigido em `bd89eda`*
 
@@ -154,10 +160,10 @@ no bootstrap (ex.: `provideAppInitializer` no `app.config.ts`).
 
 **Resolução:** o registro e os presets (`WORDS_FROM`, `LINES_FROM`) foram para
 `shared/animation/gsap.ts`. Em vez de `provideAppInitializer`, o registro virou
-`setupGsap()`, idempotente e chamado no início de `animate()` — o que remove o
-efeito colateral de import e garante que nenhum plugin seja registrado antes do
-primeiro render. O `provideAppInitializer` fica reservado para quando (e se)
-entrar SSR, junto de uma guarda de plataforma.
+`setupGsap()`, idempotente e chamado pelo `animateInContext()` antes de cada
+setup — o que remove o efeito colateral de import e garante que nenhum plugin
+seja registrado antes do primeiro render. O `provideAppInitializer` fica
+reservado para quando (e se) entrar SSR, junto de uma guarda de plataforma.
 
 > Nota de bundle: como o `Hero` é importado de forma eager em `app.ts`, o gsap
 > continua no bundle inicial hoje. O ganho de code-splitting só aparece quando
@@ -167,25 +173,28 @@ entrar SSR, junto de uma guarda de plataforma.
 
 ## 3. Arquitetura Angular
 
-### 3.1 Extrair diretivas e reduzir o componente a composição
+### 3.1 Extrair diretivas e reduzir o componente a composição ✅ *feito em `d43311d`*
 
 Ponto central da refatoração. O `AGENTS.md` pede componentes pequenos e com uma
-única responsabilidade; o hero hoje orquestra DOM, ciclo de vida e animação.
+única responsabilidade; o hero orquestrava DOM, ciclo de vida e animação.
 
-Estrutura proposta:
+Estrutura final:
 
 ```text
 src/app/components/hero/
-  hero.ts                      # apenas links + composição
-  hero.html
+  hero.ts                      # apenas links + composição (34 linhas)
+  hero.html                    # o template declara a intenção
   hero.scss
   directives/
-    split-text-reveal.ts       # entrada de title / copy / actions
+    split-text-reveal.ts       # entrada de título e copy
+    reveal-items.ts            # entrada dos botões + aviso de "terminou"
+    wiggle.ts                  # loop do botão, iniciado pela entrada
     magnetic.ts                # pull do botão + label
-    parallax.ts                # camadas com profundidade
+    parallax.ts                # camadas com profundidade (Parallax + ParallaxLayer)
 src/app/shared/animation/
-  gsap.ts                      # setupGsap() + presets (WORDS_FROM, LINES_FROM)
+  gsap.ts                      # setupGsap() + presets + media queries
   listen.ts                    # helper de listener com cleanup
+  context.ts                   # animateInContext(): render + gsap.context + revert
 ```
 
 Com isso:
@@ -193,16 +202,34 @@ Com isso:
 - `orderButton`, `orderLabel`, `figure`, `article` e `scene` deixam de existir
   como queries no componente;
 - cada efeito fica testável isoladamente;
-- o cleanup fica no `DestroyRef` da própria diretiva;
+- o cleanup fica no `DestroyRef` da própria diretiva (via `animateInContext`);
 - o template passa a declarar intenção:
 
 ```html
-<a #orderButton magnetic [magnetLabel]="orderLabel" ...>
-<figure appParallax [depth]="{ x: 34, y: 26 }">
-<h1 appSplitTextReveal="words">...</h1>
+<section appParallax>
+  <article appParallaxLayer [depth]="{ x: -12, y: -10 }">
+    <h1 class="hero-title" appSplitTextReveal="words">...</h1>
+    <p class="hero-copy" appSplitTextReveal="lines" [delay]="0.5">...</p>
+    <div class="hero-actions" appRevealItems (revealed)="wiggle.play()">
+      <a #wiggle="appWiggle" appWiggle appMagnetic data-reveal-item
+         [magnetLabel]="orderLabel" ...>...</a>
 ```
 
-### 3.2 Listeners manuais espalhados
+Decisões que o levantamento não previa:
+
+- **`reveal-items` e `wiggle` viraram diretivas próprias.** Sem isso, a
+  revelação dos botões e o loop do botão continuariam no componente, e a
+  ligação entre eles (só começar o wiggle quando a entrada terminar) voltaria
+  a ser um `eventCallback` no `hero.ts`. Agora o template faz a ligação com o
+  `output` `revealed` e a referência `#wiggle="appWiggle"`.
+- **`Parallax` coordena as camadas por DI.** `ParallaxLayer` chama
+  `inject(Parallax).register(this)` no construtor; a ordem de construção das
+  diretivas preenche a lista antes do `afterNextRender`, sem content query nem
+  `templateRef` compartilhada.
+- **`ParallaxLayer` sem `appParallax` acima falha com `NullInjectorError`.** É
+  intencional: uma camada sem cena não teria quem a movesse.
+
+### 3.2 Listeners manuais espalhados ✅ *feito em `96954c0`*
 
 Sete `addEventListener`/`removeEventListener` manuais, com strings soltas: três
 no parallax (`pointermove`, `pointerleave`, `blur`) e quatro no magnetismo
@@ -238,7 +265,15 @@ no parallax (`pointermove`, `pointerleave`, `blur`) e quatro no magnetismo
   }
   ```
 
-### 3.3 Cleanup disperso em vez de `gsap.context()`
+**Resolução:** ficou o helper (`shared/animation/listen.ts`), com o `options`
+incluído na remoção — sem isso o `scroll` em fase de captura ficaria pendurado.
+O motivo principal para não usar `host`: os listeners do magnetismo só podem
+existir quando a query de ponteiro fino casa. Um `host` estático registraria
+`mousemove`/`mouseleave` em qualquer dispositivo e quebraria justamente a
+proteção do 2.1. Com o helper, registro e remoção continuam dentro do
+`mm.add(...)` e o `{ passive: true }` do `pointermove` é preservado.
+
+### 3.3 Cleanup disperso em vez de `gsap.context()` ✅ *feito em `7388e27`*
 
 Hoje existem três mecanismos independentes: `mm.revert()` no `DestroyRef`,
 o retorno do `mm.add` (splits + `stopMagnet`) e o retorno de `parallax()`.
@@ -247,7 +282,27 @@ Um `gsap.context()` por diretiva, com
 `destroyRef.onDestroy(() => ctx.revert())`, reverte tweens e estilos inline de
 uma só vez. Apenas os listeners precisam de remoção explícita.
 
-### 3.4 Tipagem redundante e não verificada do `orderButton`
+**Resolução:** `shared/animation/context.ts` concentra o padrão em
+`animateInContext(setup)`: adia o setup para o `afterNextRender`, chama
+`setupGsap()` e roda o setup dentro de `gsap.context()`, revertendo no destroy.
+O `matchMedia()` criado dentro do contexto é registrado nele (GSAP empurra a
+instância para `context.data`), então `ctx.revert()` reverte também os blocos
+de media query, seus tweens e as funções de cleanup devolvidas pelo `mm.add`.
+
+Consequências:
+
+- o `SplitText` criado no setup registra-se no contexto ativo, então o revert
+  restaura o markup original sem um `return () => split.revert()` manual;
+- os listeners continuam saindo pelo `listen` (não são objetos GSAP);
+- `Wiggle` só mantém o campo `tween` para o `play()`; o cleanup do `mm.add`
+  apenas zera a referência.
+
+> Verificação: o teste `should revert the tweens and the split markup when
+> destroyed` falha se o `onDestroy` do contexto sair, e o teste de listeners
+> também — os dois juntos provam que o revert alcança os tweens, o markup e os
+> cleanups do `matchMedia`.
+
+### 3.4 Tipagem redundante e não verificada do `orderButton` ✅ *resolvido em `d43311d`*
 
 `hero.ts:77–80`:
 
@@ -266,19 +321,29 @@ Com a diretiva `magnetic`, o host é injetado como
 `inject<ElementRef<HTMLAnchorElement>>(ElementRef)`, o cast vira desnecessário e
 o import de `Signal` desaparece.
 
-### 3.5 `animate()` faz demais
+**Resolução:** a query não existe mais; `Magnetic` recebe o host pelo
+`inject(ElementRef)` e o label pelo `input.required<HTMLElement>()`.
+
+### 3.5 `animate()` faz demais ✅ *resolvido em `d43311d`*
 
 O método cria o `matchMedia`, o reveal, o wiggle, o magnetismo e o parallax.
 Dividir em `setupReveal()` / `setupWiggle()` / `setupMagnet()` / `setupParallax()`
 — ou eliminar o método com as diretivas — e renomear para algo com intenção
 (`initHeroAnimations`).
 
-### 3.6 `viewChild.required` é frágil a `@if` / `@defer`
+**Resolução:** o método deixou de existir. Cada diretiva tem um `animate()`
+privado com uma responsabilidade só.
+
+### 3.6 `viewChild.required` é frágil a `@if` / `@defer` ✅ *resolvido em `d43311d`*
 
 Se o hero for colocado dentro de um `@if` (ex.: transição de rota) ou se a
 `article` virar condicional, `.required()` lança em vez de degradar. Com
 diretivas o problema deixa de existir; mantendo os queries, usar opcionais e
 guardar no `afterNextRender`.
+
+**Resolução:** não há mais `viewChild` no componente. As diretivas existem
+apenas quando o elemento existe, e o `afterNextRender` já garante que o DOM
+está pronto antes de medir ou animar.
 
 ---
 
@@ -359,8 +424,11 @@ devem ir para `shared/animation/gsap.ts`. `MAGNET_*` e `PARALLAX_TWEEN` são
 específicos e podem morar na diretiva correspondente.
 
 **Resolução:** `WORDS_FROM` e `LINES_FROM` foram para
-`shared/animation/gsap.ts`, junto de `setupGsap()`. `MAGNET_*` e
-`PARALLAX_TWEEN` continuam no componente até a Etapa B.
+`shared/animation/gsap.ts`, junto de `setupGsap()`. Na Etapa B, `MAGNET_*`
+foi para `directives/magnetic.ts` e `PARALLAX_TWEEN` para
+`directives/parallax.ts`; as queries de mídia também ficaram em `gsap.ts`
+(`MOTION_QUERY`, `POINTER_MOTION_QUERY`), para nenhuma diretiva repetir a
+string.
 
 ### 4.6 Cobertura de testes ✅ *base criada em `a2d7ce5`*
 
@@ -373,7 +441,9 @@ específicos e podem morar na diretiva correspondente.
    `addEventListener` é conferido contra o `removeEventListener` correspondente;
 4. ✅ magnet não registrado em `(pointer: coarse)` — cobre o bug 2.1;
 5. ✅ apenas os dois links marcados como alvo da revelação;
-6. ⏳ ciclo pull → release → pull: só no browser (jsdom não faz layout).
+6. ✅ tweens revertidos e markup do `SplitText` restaurado após
+   `fixture.destroy()` — cobre o `gsap.context()` do 3.3;
+7. ⏳ ciclo pull → release → pull: só no browser (jsdom não faz layout).
 
 Para isso, `src/test-setup.ts` deixou de devolver sempre `matches: false`: o mock
 de `matchMedia` passou a interpretar as queries (`pointer`,
@@ -386,9 +456,11 @@ então nenhum outro spec mudou de comportamento.
 > protótipo perde os listeners de `scroll`/`resize`/`blur`.
 
 > Os testes foram validados por mutação: removendo o gate `(pointer: fine)` e o
-> cleanup do `blur`, os casos 3 e 4 falham e nenhum outro quebra.
+> cleanup do `blur`, os casos 3 e 4 falham e nenhum outro quebra. Removendo o
+> `onDestroy` do `animateInContext`, os casos 3 e 6 falham — o teste novo cobre
+> justamente o revert do contexto.
 
-> Item 6 continua manual — foi assim que a regressão de `3a365b5` foi encontrada.
+> Item 7 continua manual — foi assim que a regressão de `3a365b5` foi encontrada.
 > Ao verificar no browser: o rAF do Chrome headless fica limitado a ~1,5 fps, o
 > que faz qualquer leitura de tween parecer errada. Iniciar um screencast pelo
 > DevTools mantém o rAF em ~60 fps; aí dá para disparar
@@ -403,8 +475,8 @@ então nenhum outro spec mudou de comportamento.
 | 1 | Gate do `magnetize` em `(pointer: fine)` | bug | ✅ `095a88c` |
 | 2 | `quickTo` no magnetismo | performance | ✅ `bd89eda` |
 | 2.1 | Não deixar `overwrite` matar o tween do `quickTo` | bug | ✅ `3a365b5` |
-| 3 | Extrair `magnetic`, `parallax`, `splitTextReveal` | arquitetura | pendente |
-| 4 | `listen()`/`host` + `gsap.context()` | arquitetura | pendente |
+| 3 | Extrair as diretivas do hero (parallax, magnetic, reveals, wiggle) | arquitetura | ✅ `d43311d` |
+| 4 | `listen()` + `gsap.context()` | arquitetura | ✅ `96954c0` `7388e27` |
 | 5 | `registerPlugin` central + presets compartilhados | legibilidade | ✅ `473ced1` |
 | 5.1 | Timeline + `CustomWiggle.create` | legibilidade | pendente |
 | 6 | `alt`, `sizes`, remover IDs do CSS | a11y/LCP | ✅ `e4fc75f` `4fefffd` |
@@ -417,7 +489,7 @@ então nenhum outro spec mudou de comportamento.
 
 ## 6. Plano de execução
 
-Duas etapas, para revisão incremental:
+Três etapas, para revisão incremental:
 
 ### Etapa A — correções pontuais (sem mudar a estrutura)
 
@@ -432,21 +504,33 @@ Duas etapas, para revisão incremental:
 - [x] Remover IDs do CSS/HTML. (`e4fc75f`)
 - [x] Não deixar `overwrite` matar o tween do `quickTo`. (`3a365b5`)
 
-### Etapa B — extração em diretivas
+### Etapa B — extração em diretivas ✅ *concluída*
 
-- [ ] Criar `shared/animation/listen.ts`.
-- [ ] Criar `hero/directives/split-text-reveal.ts`.
-- [ ] Criar `hero/directives/magnetic.ts`.
-- [ ] Criar `hero/directives/parallax.ts`.
-- [ ] Migrar a timeline e o wiggle para o setup de animação compartilhado.
-- [ ] Reduzir `hero.ts` a composição + links.
-- [ ] Ampliar `hero.spec.ts` conforme seção 4.6 (a base dos casos 1–5 já existe).
+- [x] Criar `shared/animation/listen.ts`. (`96954c0`)
+- [x] Criar `hero/directives/split-text-reveal.ts`. (`d43311d`)
+- [x] Criar `hero/directives/magnetic.ts`. (`d43311d`)
+- [x] Criar `hero/directives/parallax.ts`. (`d43311d`)
+- [x] Criar `hero/directives/reveal-items.ts` e `hero/directives/wiggle.ts`
+      para tirar a revelação dos botões e o loop do componente. (`d43311d`)
+- [x] Trocar os cleanups independentes por `animateInContext()`
+      (`gsap.context` por diretiva). (`7388e27`)
+- [x] Reduzir `hero.ts` a composição + links. (34 linhas, `d43311d`)
+- [x] Ampliar `hero.spec.ts` conforme seção 4.6 (10 casos; falta só o 7, manual).
+
+### Etapa C — pendências
+
+- [ ] Timeline única para a coreografia de entrada (4.1) e
+      `CustomWiggle.create` no setup (4.2).
+- [ ] `ngSrcset` com variante real (item 9) — depende de gerar o asset.
+- [ ] Automatizar o ciclo pull → release → pull (4.6 item 7), se der para
+      simular layout.
 
 ### Critérios de aceite
 
 - `pnpm check-types` sem erros.
 - `pnpm test` verde, incluindo os novos casos.
-- Nenhum `addEventListener` manual sem cleanup em `hero.ts`.
+- Nenhum `addEventListener` manual sem cleanup em `hero/directives/` (tudo via
+  `listen`).
 - `hero.ts` abaixo de ~60 linhas.
 - Comportamento idêntico em desktop com `prefers-reduced-motion: no-preference`.
 - Conteúdo visível e estático com `prefers-reduced-motion: reduce`.
