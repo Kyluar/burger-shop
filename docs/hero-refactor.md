@@ -3,10 +3,10 @@
 Documento de levantamento dos pontos de melhoria de `src/app/components/hero/hero.ts`
 (Angular 22 + GSAP 3.15), com base nas diretrizes do `AGENTS.md` do projeto.
 
-> Atualizado no commit `7388e27` (branch `refactor/hero`). As referências de
+> Atualizado no commit `2c6619b` (branch `refactor/hero`). As referências de
 > linha das seções 2–4 descrevem o estado **anterior** à Etapa B
 > (`hero.ts` com ~277 linhas, commit `f308aa0`); o levantamento original tinha
-> ainda outro número. Confira antes de executar — o `hero.ts` atual tem 34
+> ainda outro número. Confira antes de executar — o `hero.ts` atual tem 38
 > linhas, porque o código migrou para `hero/directives/`.
 
 ---
@@ -30,7 +30,7 @@ os links e a composição.
 
 | Métrica | Antes | Alvo | Depois |
 | --- | --- | --- | --- |
-| Linhas em `hero.ts` | ~277 | ~40–60 | 34 |
+| Linhas em `hero.ts` | ~277 | ~40–60 | 38 |
 | `viewChild` no componente | 8 | 0–2 | 0 |
 | `addEventListener` manuais | 7 | 0 | 0 |
 | Pontos de cleanup independentes | 3 | 1 (`gsap.context`) | 1 por diretiva (`animateInContext`) |
@@ -182,9 +182,10 @@ Estrutura final:
 
 ```text
 src/app/components/hero/
-  hero.ts                      # apenas links + composição (34 linhas)
+  hero.ts                      # apenas links + composição (38 linhas)
   hero.html                    # o template declara a intenção
   hero.scss
+  choreography.ts              # início de cada estágio da entrada (ENTRANCE)
   directives/
     split-text-reveal.ts       # entrada de título e copy
     reveal-items.ts            # entrada dos botões + aviso de "terminou"
@@ -192,7 +193,7 @@ src/app/components/hero/
     magnetic.ts                # pull do botão + label
     parallax.ts                # camadas com profundidade (Parallax + ParallaxLayer)
 src/app/shared/animation/
-  gsap.ts                      # setupGsap() + presets + media queries
+  gsap.ts                      # setupGsap() + presets + media queries + ease
   listen.ts                    # helper de listener com cleanup
   context.ts                   # animateInContext(): render + gsap.context + revert
 ```
@@ -208,9 +209,10 @@ Com isso:
 ```html
 <section appParallax>
   <article appParallaxLayer [depth]="{ x: -12, y: -10 }">
-    <h1 class="hero-title" appSplitTextReveal="words">...</h1>
-    <p class="hero-copy" appSplitTextReveal="lines" [delay]="0.5">...</p>
-    <div class="hero-actions" appRevealItems (revealed)="wiggle.play()">
+    <h1 class="hero-title" appSplitTextReveal="words" [at]="entrance.title">...</h1>
+    <p class="hero-copy" appSplitTextReveal="lines" [at]="entrance.copy">...</p>
+    <div class="hero-actions" appRevealItems [at]="entrance.actions"
+         (revealed)="wiggle.play()">
       <a #wiggle="appWiggle" appWiggle appMagnetic data-reveal-item
          [magnetLabel]="orderLabel" ...>...</a>
 ```
@@ -349,9 +351,9 @@ está pronto antes de medir ou animar.
 
 ## 4. Qualidade e legibilidade
 
-### 4.1 `delay` mágicos e `eventCallback("onComplete")`
+### 4.1 `delay` mágicos e `eventCallback("onComplete")` ✅ *feito em `4dd3129`*
 
-`hero.ts:105`, `hero.ts:111`, `hero.ts:120` e `hero.ts:133` espalham números
+`hero.ts:105`, `hero.ts:111`, `hero.ts:120` e `hero.ts:133` espalhavam números
 soltos (0.1 / 0.5 / 1) que descrevem uma coreografia. Uma timeline com position
 parameter expressa a ordem de forma explícita e evita que os delays divirjam
 quando um deles for ajustado:
@@ -364,11 +366,51 @@ tl.from(titleWords, WORDS_FROM, 0)
 tl.eventCallback("onComplete", () => wiggle.play())
 ```
 
-### 4.2 Ease de wiggle parseado em runtime
+**Resolução (alternativa B):** os três inícios viraram um mapa em
+`hero/choreography.ts`:
 
-`hero.ts:130` usa `ease: "wiggle({wiggles: 8, type: easeOut})"`. Preferir
+```ts
+export const ENTRANCE = { title: 0.1, copy: 0.5, actions: 1 } as const
+```
+
+O `Hero` expõe `entrance` e o template declara a posição de cada estágio com
+`[at]`, substituindo o `[delay]` (que carregava o número solto). Os valores são
+os mesmos de antes, então o comportamento visual não mudou — o que mudou é que
+a ordem agora está em um arquivo só, e o `actions` está documentado como o
+estágio final (o `onComplete` dele é o sinal para o wiggle).
+
+**Por que não a timeline do snippet acima:** os alvos de
+`SplitText(autoSplit: true)` são recriados a cada reflow. Uma timeline que
+guardasse `titleWords`/`copyLines` animaria elementos que saíram do DOM, e
+reconstruí-la inteira faria a entrada tocar de novo no resize. Além disso, uma
+timeline única exigiria um coordenador — as etapas estão em diretivas
+independentes — e o `afterNextRender` do pai roda **antes** do dos filhos, o que
+criaria uma ordem de inicialização implícita.
+
+**Limite que ficou:** os inícios são absolutos. Se a duração/stagger de um
+estágio crescer, ele pode invadir o próximo, e a tabela precisa de ajuste
+manual. A solução completa (position parameter relativo) exige o coordenador
+acima; está condicionada a decidir se a entrada deve repetir no reflow.
+
+> Verificação: o teste `should schedule the reveals from the choreography`
+> compara o `delay` dos tweens com os valores da tabela (mutar o `at` de volta
+> para um número solto faz o teste falhar), e
+> `should keep the entrance stages in order` protege a invariante de que
+> `actions` vem por último. No browser, alternando `prefers-reduced-motion`,
+> a entrada toca de novo e a ordem observada é título → copy → ações.
+
+### 4.2 Ease de wiggle parseado em runtime ✅ *feito em `2c6619b`*
+
+`hero.ts:130` usava `ease: "wiggle({wiggles: 8, type: easeOut})"`. Preferir
 `CustomWiggle.create("heroWiggle", { wiggles: 8, type: "easeOut" })` no setup
 central e `ease: "heroWiggle"` — mais legível e sem parse por criação.
+
+**Resolução:** `setupGsap()` registra
+`CustomWiggle.create(WIGGLE_EASE, { wiggles: 8, type: "easeOut" })` depois do
+`registerPlugin` (o plugin precisa estar registrado antes de `create`) e exporta
+o nome `WIGGLE_EASE`. A diretiva usa `ease: WIGGLE_EASE` e o guard de `setupGsap`
+garante um único registro. O teste `should run the wiggle with the registered
+ease` confere o `ease` do tween e que `gsap.parseEase()` resolve o nome.
 
 ### 4.3 IDs usados como seletores de CSS ✅ *corrigido em `e4fc75f`*
 
@@ -443,7 +485,10 @@ string.
 5. ✅ apenas os dois links marcados como alvo da revelação;
 6. ✅ tweens revertidos e markup do `SplitText` restaurado após
    `fixture.destroy()` — cobre o `gsap.context()` do 3.3;
-7. ⏳ ciclo pull → release → pull: só no browser (jsdom não faz layout).
+7. ✅ estágios da entrada começam nos tempos de `ENTRANCE`, e `actions` é o
+   último — cobre o 4.1;
+8. ✅ o wiggle usa o ease registrado no setup — cobre o 4.2;
+9. ⏳ ciclo pull → release → pull: só no browser (jsdom não faz layout).
 
 Para isso, `src/test-setup.ts` deixou de devolver sempre `matches: false`: o mock
 de `matchMedia` passou a interpretar as queries (`pointer`,
@@ -458,9 +503,10 @@ então nenhum outro spec mudou de comportamento.
 > Os testes foram validados por mutação: removendo o gate `(pointer: fine)` e o
 > cleanup do `blur`, os casos 3 e 4 falham e nenhum outro quebra. Removendo o
 > `onDestroy` do `animateInContext`, os casos 3 e 6 falham — o teste novo cobre
-> justamente o revert do contexto.
+> justamente o revert do contexto. Trocar o `at` por um número solto quebra o
+> caso 7, e voltar ao ease em string quebra o caso 8.
 
-> Item 7 continua manual — foi assim que a regressão de `3a365b5` foi encontrada.
+> Item 9 continua manual — foi assim que a regressão de `3a365b5` foi encontrada.
 > Ao verificar no browser: o rAF do Chrome headless fica limitado a ~1,5 fps, o
 > que faz qualquer leitura de tween parecer errada. Iniciar um screencast pelo
 > DevTools mantém o rAF em ~60 fps; aí dá para disparar
@@ -478,7 +524,8 @@ então nenhum outro spec mudou de comportamento.
 | 3 | Extrair as diretivas do hero (parallax, magnetic, reveals, wiggle) | arquitetura | ✅ `d43311d` |
 | 4 | `listen()` + `gsap.context()` | arquitetura | ✅ `96954c0` `7388e27` |
 | 5 | `registerPlugin` central + presets compartilhados | legibilidade | ✅ `473ced1` |
-| 5.1 | Timeline + `CustomWiggle.create` | legibilidade | pendente |
+| 5.1 | Ordem da entrada em `choreography.ts` (timeline completa descartada) | legibilidade | ✅ `4dd3129` |
+| 5.2 | `CustomWiggle.create` no setup | legibilidade | ✅ `2c6619b` |
 | 6 | `alt`, `sizes`, remover IDs do CSS | a11y/LCP | ✅ `e4fc75f` `4fefffd` |
 | 7 | Invalidar `zone` em `scroll`/`resize` | robustez | ✅ `293afe9` |
 | 8 | Alvos explícitos na revelação dos botões (em vez de seletor implícito) | robustez | ✅ `0feb50f` |
@@ -514,15 +561,14 @@ Três etapas, para revisão incremental:
       para tirar a revelação dos botões e o loop do componente. (`d43311d`)
 - [x] Trocar os cleanups independentes por `animateInContext()`
       (`gsap.context` por diretiva). (`7388e27`)
-- [x] Reduzir `hero.ts` a composição + links. (34 linhas, `d43311d`)
-- [x] Ampliar `hero.spec.ts` conforme seção 4.6 (10 casos; falta só o 7, manual).
+- [x] Reduzir `hero.ts` a composição + links. (34 linhas em `d43311d`; hoje 38)
+- [x] Ampliar `hero.spec.ts` conforme seção 4.6 (13 casos; resta só o ciclo do
+      magnet, que é manual).
 
 ### Etapa C — pendências
 
-- [ ] Timeline única para a coreografia de entrada (4.1) e
-      `CustomWiggle.create` no setup (4.2).
 - [ ] `ngSrcset` com variante real (item 9) — depende de gerar o asset.
-- [ ] Automatizar o ciclo pull → release → pull (4.6 item 7), se der para
+- [ ] Automatizar o ciclo pull → release → pull (4.6 item 9), se der para
       simular layout.
 
 ### Critérios de aceite
