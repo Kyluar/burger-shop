@@ -27,7 +27,9 @@ export class ParallaxLayer {
 /**
  * Mouse parallax: maps the cursor position (normalized to -0.5..0.5) onto each
  * layer's own depth. Scoped to the host, so there is no work while the pointer
- * is elsewhere on the page.
+ * is elsewhere on the page. Leaving the host freezes the layers where they are
+ * instead of pulling them back: the cursor is usually still on screen (over the
+ * header, for instance), so a reset there reads as an unwanted jump.
  */
 @Directive({ selector: "[appParallax]" })
 export class Parallax {
@@ -63,6 +65,9 @@ export class Parallax {
 				}
 			}
 
+			// The only state worth dropping is the one nobody can see: with the
+			// document hidden the ticker stops, so the frozen offset would be the
+			// first thing on screen when the page comes back.
 			const reset = () => {
 				for (const layer of layers) {
 					layer.xTo(0)
@@ -70,16 +75,18 @@ export class Parallax {
 				}
 			}
 
+			const hide = () => {
+				if (document.hidden) reset()
+			}
+
 			const stopMove = listen(this.host.nativeElement, "pointermove", move, {
 				passive: true
 			})
-			const stopLeave = listen(this.host.nativeElement, "pointerleave", reset)
-			const stopBlur = listen(window, "blur", reset)
+			const stopHide = listen(document, "visibilitychange", hide)
 
 			return () => {
 				stopMove()
-				stopLeave()
-				stopBlur()
+				stopHide()
 			}
 		})
 	}

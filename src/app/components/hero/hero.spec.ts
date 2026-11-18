@@ -163,6 +163,18 @@ describe("Hero", () => {
 		expect(magnetHandlers()).toEqual([])
 	})
 
+	it("should keep the parallax offset when the pointer leaves the scene", async () => {
+		setMediaState({ pointer: "fine", reducedMotion: false })
+		await render()
+
+		const scene = host().querySelector("section") as HTMLElement
+
+		// No release listener: resetting while the cursor is still on screen (it
+		// just moved over the header) is the jump the freeze replaces.
+		expect(registry(elements.added, scene, "pointermove")).toHaveLength(1)
+		expect(registry(elements.added, scene, "pointerleave")).toEqual([])
+	})
+
 	it("should attach the magnet to the order button for fine pointers", async () => {
 		setMediaState({ pointer: "fine", reducedMotion: false })
 		await render()
@@ -268,11 +280,11 @@ describe("Hero", () => {
 		const button = orderButton()
 		const elementTargets: Array<[EventTarget, string]> = [
 			[scene, "pointermove"],
-			[scene, "pointerleave"],
 			[button, "mousemove"],
 			[button, "mouseleave"]
 		]
-		const windowTypes = ["blur", "scroll", "resize"]
+		const documentTypes = ["visibilitychange"]
+		const windowTypes = ["scroll", "resize"]
 
 		fixture.destroy()
 
@@ -291,6 +303,18 @@ describe("Hero", () => {
 		for (const type of windowTypes) {
 			const registered = registry(windowListeners.added, window, type)
 			const released = registry(windowListeners.removed, window, type)
+
+			expect(registered.length, `${type} was never registered`).toBeGreaterThan(
+				0
+			)
+			for (const handler of registered) {
+				expect(released, `${type} was left behind`).toContain(handler)
+			}
+		}
+
+		for (const type of documentTypes) {
+			const registered = registry(elements.added, document, type)
+			const released = registry(elements.removed, document, type)
 
 			expect(registered.length, `${type} was never registered`).toBeGreaterThan(
 				0
