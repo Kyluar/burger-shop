@@ -523,6 +523,12 @@ então nenhum outro spec mudou de comportamento.
 > outro. Devolvê-lo só ao `MAGNET_PULL` não quebra: o `overwrite` ali roda na
 > primeira inicialização do tween, quando ainda não há release para matar — o
 > que mata o ímã é o release reivindicar `x`/`y` na inicialização.
+>
+> No browser o sintoma só aparece se o ponteiro sair **enquanto o pull ainda
+> está correndo** (a janela do `overwrite` é `globalTime()` na inicialização do
+> release; um tween já concluído fica fora dela). Sair depois de 0,4 s não
+> reproduz — por isso o teste dispara `mouseleave` imediatamente após o
+> `mousemove`.
 
 > A verificação manual no browser continua valendo para a suavidade, que nenhum
 > teste unitário julga. Ao verificar: o rAF do Chrome headless fica limitado a
