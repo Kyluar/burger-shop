@@ -6,6 +6,13 @@ import { SplitText } from "gsap/SplitText"
 let registered = false
 
 /**
+ * Name of the ease registered by `setupGsap()`. Using the name instead of the
+ * `wiggle({...})` string makes the tween vars readable and skips the parser on
+ * every tween creation.
+ */
+export const WIGGLE_EASE = "heroWiggle"
+
+/**
  * Registers the plugins the animations depend on. Called from the first setup
  * instead of running as an import side effect: nothing is registered on pages
  * that don't animate, and `registerPlugin` is idempotent, so the guard only
@@ -16,6 +23,8 @@ export const setupGsap = () => {
 
 	registered = true
 	gsap.registerPlugin(SplitText, CustomEase, CustomWiggle)
+
+	CustomWiggle.create(WIGGLE_EASE, { wiggles: 8, type: "easeOut" })
 }
 
 // Media queries shared by the animated effects.

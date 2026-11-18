@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing"
 import gsap from "gsap"
 import { vi } from "vitest"
 import { resetMediaState, setMediaState } from "../../../test-setup"
+import { WIGGLE_EASE } from "../../shared/animation/gsap"
 import { buildWhatsappUrl } from "../../shared/whatsapp-link"
 import { APP_CONFIG, AppConfig } from "../../tokens"
 import { ENTRANCE } from "./choreography"
@@ -167,6 +168,18 @@ describe("Hero", () => {
 		await render()
 
 		expect(magnetHandlers()).toHaveLength(1)
+	})
+
+	it("should run the wiggle with the registered ease", async () => {
+		setMediaState({ pointer: "fine", reducedMotion: false })
+		await render()
+
+		const wiggle = gsap
+			.getTweensOf(orderButton())
+			.find((tween) => tween.vars.ease === WIGGLE_EASE)
+
+		expect(wiggle).toBeDefined()
+		expect(typeof gsap.parseEase(WIGGLE_EASE)).toBe("function")
 	})
 
 	it("should revert the tweens and the split markup when destroyed", async () => {

@@ -1,7 +1,7 @@
 import { Directive, ElementRef, inject } from "@angular/core"
 import gsap from "gsap"
 import { animateInContext } from "../../../shared/animation/context"
-import { MOTION_QUERY } from "../../../shared/animation/gsap"
+import { MOTION_QUERY, WIGGLE_EASE } from "../../../shared/animation/gsap"
 
 /**
  * Wiggle loop from the GSAP demo. It starts paused so it never competes with the
@@ -29,7 +29,7 @@ export class Wiggle {
 				rotation: 12,
 				duration: 1.5,
 				repeat: -1,
-				ease: "wiggle({wiggles: 8, type: easeOut})",
+				ease: WIGGLE_EASE,
 				paused: true
 			})
 
