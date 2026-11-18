@@ -3,7 +3,7 @@
 Documento de levantamento dos pontos de melhoria de `src/app/components/hero/hero.ts`
 (Angular 22 + GSAP 3.15), com base nas diretrizes do `AGENTS.md` do projeto.
 
-> Atualizado no commit `2c6619b` (branch `refactor/hero`). As referências de
+> Atualizado no commit `e046e21` (branch `refactor/hero`). As referências de
 > linha das seções 2–4 descrevem o estado **anterior** à Etapa B
 > (`hero.ts` com ~277 linhas, commit `f308aa0`); o levantamento original tinha
 > ainda outro número. Confira antes de executar — o `hero.ts` atual tem 38
@@ -472,7 +472,7 @@ foi para `directives/magnetic.ts` e `PARALLAX_TWEEN` para
 (`MOTION_QUERY`, `POINTER_MOTION_QUERY`), para nenhuma diretiva repetir a
 string.
 
-### 4.6 Cobertura de testes ✅ *base criada em `a2d7ce5`*
+### 4.6 Cobertura de testes ✅ *base em `a2d7ce5`, ímã em `e046e21`*
 
 `hero.spec.ts` validava apenas os links. A base agora cobre:
 
@@ -488,7 +488,8 @@ string.
 7. ✅ estágios da entrada começam nos tempos de `ENTRANCE`, e `actions` é o
    último — cobre o 4.1;
 8. ✅ o wiggle usa o ease registrado no setup — cobre o 4.2;
-9. ⏳ ciclo pull → release → pull: só no browser (jsdom não faz layout).
+9. ✅ ciclo pull → release → pull em jsdom, com `getBoundingClientRect`
+   stubado — cobre a regressão `3a365b5`.
 
 Para isso, `src/test-setup.ts` deixou de devolver sempre `matches: false`: o mock
 de `matchMedia` passou a interpretar as queries (`pointer`,
@@ -506,10 +507,27 @@ então nenhum outro spec mudou de comportamento.
 > justamente o revert do contexto. Trocar o `at` por um número solto quebra o
 > caso 7, e voltar ao ease em string quebra o caso 8.
 
-> Item 9 continua manual — foi assim que a regressão de `3a365b5` foi encontrada.
-> Ao verificar no browser: o rAF do Chrome headless fica limitado a ~1,5 fps, o
-> que faz qualquer leitura de tween parecer errada. Iniciar um screencast pelo
-> DevTools mantém o rAF em ~60 fps; aí dá para disparar
+> **Caso 9 (ímã).** jsdom não calcula layout, mas o `measure()` do ímã só lê
+> `left/top/width/height`, então um stub de `getBoundingClientRect` basta para
+> o centro ficar definido. O que o jsdom não faz sozinho é passar o tempo: o
+> tween do release só executa o `overwrite` quando renderiza. `progress(1)` não
+> serve — o `overwrite` usa `globalTime()` como janela de "ativo", e no fim do
+> release os tweens do `quickTo` já terminaram. Um avanço de 10 ms
+> (`release.time(0.01)`) reproduz o que um frame faria. Depois disso o teste
+> dispara o segundo `mousemove` e exige que os **mesmos** dois tweens do
+> `quickTo` estejam ativos: `toContain` sozinho não pega o bug, porque o
+> `resetTo` readiciona o tween morto ao timeline — ele volta, mas sem `_pt` e
+> inativo.
+>
+> Mutação: devolver `overwrite: "auto"` ao release quebra o caso 9 e nenhum
+> outro. Devolvê-lo só ao `MAGNET_PULL` não quebra: o `overwrite` ali roda na
+> primeira inicialização do tween, quando ainda não há release para matar — o
+> que mata o ímã é o release reivindicar `x`/`y` na inicialização.
+
+> A verificação manual no browser continua valendo para a suavidade, que nenhum
+> teste unitário julga. Ao verificar: o rAF do Chrome headless fica limitado a
+> ~1,5 fps, o que faz qualquer leitura de tween parecer errada. Iniciar um
+> screencast pelo DevTools mantém o rAF em ~60 fps; aí dá para disparar
 > `mouseenter`/`mousemove`/`mouseleave` sintéticos e comparar o `transform`.
 
 ---
@@ -562,14 +580,12 @@ Três etapas, para revisão incremental:
 - [x] Trocar os cleanups independentes por `animateInContext()`
       (`gsap.context` por diretiva). (`7388e27`)
 - [x] Reduzir `hero.ts` a composição + links. (34 linhas em `d43311d`; hoje 38)
-- [x] Ampliar `hero.spec.ts` conforme seção 4.6 (13 casos; resta só o ciclo do
-      magnet, que é manual).
+- [x] Ampliar `hero.spec.ts` conforme seção 4.6 (14 casos, incluindo o ciclo do
+      magnet em jsdom).
 
 ### Etapa C — pendências
 
 - [ ] `ngSrcset` com variante real (item 9) — depende de gerar o asset.
-- [ ] Automatizar o ciclo pull → release → pull (4.6 item 9), se der para
-      simular layout.
 
 ### Critérios de aceite
 
