@@ -182,6 +182,62 @@ describe("Hero", () => {
 		expect(typeof gsap.parseEase(WIGGLE_EASE)).toBe("function")
 	})
 
+	it("should keep the magnet pulling after a release", async () => {
+		setMediaState({ pointer: "fine", reducedMotion: false })
+		await render()
+
+		const button = orderButton()
+
+		// jsdom has no layout, so the center comes from a stub. `measure()` only
+		// reads left/top/width/height.
+		vi.spyOn(button, "getBoundingClientRect").mockReturnValue({
+			left: 100,
+			top: 100,
+			width: 200,
+			height: 50,
+			right: 300,
+			bottom: 150,
+			x: 100,
+			y: 100,
+			toJSON: () => ({})
+		} as DOMRect)
+
+		button.dispatchEvent(
+			new MouseEvent("mousemove", { clientX: 420, clientY: 180 })
+		)
+
+		// The two tweens that `quickTo` created for x and y.
+		const pulling = gsap.getTweensOf(button).filter((tween) => tween.isActive())
+
+		expect(pulling).toHaveLength(2)
+
+		const beforeRelease = new Set(gsap.getTweensOf(button))
+
+		button.dispatchEvent(new MouseEvent("mouseleave"))
+
+		// The release is the tween created by leaving. Rendering it forward by a
+		// few milliseconds is what a frame would do, and it is when `overwrite`
+		// runs: the regression killed the `quickTo` tweens here, and `quickTo`
+		// cannot revive them.
+		const release = gsap
+			.getTweensOf(button)
+			.find((tween) => !beforeRelease.has(tween))
+
+		expect(release).toBeDefined()
+		release?.time(0.01)
+
+		button.dispatchEvent(
+			new MouseEvent("mousemove", { clientX: 400, clientY: 160 })
+		)
+
+		for (const tween of pulling) {
+			expect(gsap.getTweensOf(button)).toContain(tween)
+			// Killed tweens can be re-added by `resetTo` and still sit in the
+			// timeline; only an active one means the button moves again.
+			expect(tween.isActive()).toBe(true)
+		}
+	})
+
 	it("should revert the tweens and the split markup when destroyed", async () => {
 		setMediaState({ pointer: "fine", reducedMotion: false })
 		await render()
