@@ -1,4 +1,4 @@
-import { Directive, ElementRef, inject, output } from "@angular/core"
+import { Directive, ElementRef, inject, input, output } from "@angular/core"
 import gsap from "gsap"
 import { animateInContext } from "../../../shared/animation/context"
 import { LINES_FROM, MOTION_QUERY } from "../../../shared/animation/gsap"
@@ -10,6 +10,9 @@ import { LINES_FROM, MOTION_QUERY } from "../../../shared/animation/gsap"
  */
 @Directive({ selector: "[appRevealItems]" })
 export class RevealItems {
+	/** Start of this stage in the entrance, in seconds. */
+	readonly at = input(0)
+
 	/** Emitted once the last item lands. */
 	readonly revealed = output<void>()
 
@@ -25,7 +28,7 @@ export class RevealItems {
 		mm.add(MOTION_QUERY, () => {
 			const tween = gsap.from(
 				this.host.nativeElement.querySelectorAll("[data-reveal-item]"),
-				{ ...LINES_FROM, delay: 1 }
+				{ ...LINES_FROM, delay: this.at() }
 			)
 
 			tween.eventCallback("onComplete", () => this.revealed.emit())

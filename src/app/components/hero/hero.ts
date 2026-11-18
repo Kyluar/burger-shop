@@ -3,6 +3,7 @@ import { Component, inject } from "@angular/core"
 import { MatButtonModule } from "@angular/material/button"
 import { buildWhatsappUrl } from "../../shared/whatsapp-link"
 import { APP_CONFIG } from "../../tokens"
+import { ENTRANCE } from "./choreography"
 import { Magnetic } from "./directives/magnetic"
 import { Parallax, ParallaxLayer } from "./directives/parallax"
 import { RevealItems } from "./directives/reveal-items"
@@ -26,6 +27,9 @@ import { Wiggle } from "./directives/wiggle"
 })
 export class Hero {
 	private readonly config = inject(APP_CONFIG)
+
+	/** Positions of the entrance stages, see `choreography.ts`. */
+	protected readonly entrance = ENTRANCE
 
 	protected readonly whatsappUrl = buildWhatsappUrl(this.config, {
 		baseUrl: this.config.whatsappLinkBase

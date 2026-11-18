@@ -4,6 +4,7 @@ import { vi } from "vitest"
 import { resetMediaState, setMediaState } from "../../../test-setup"
 import { buildWhatsappUrl } from "../../shared/whatsapp-link"
 import { APP_CONFIG, AppConfig } from "../../tokens"
+import { ENTRANCE } from "./choreography"
 import { Hero } from "./hero"
 
 const testConfig: AppConfig = {
@@ -112,6 +113,27 @@ describe("Hero", () => {
 
 		expect(marked).toHaveLength(2)
 		expect([...marked].every((element) => element.tagName === "A")).toBe(true)
+	})
+
+	it("should keep the entrance stages in order", () => {
+		// The wiggle starts when the last stage lands, so `actions` must be last.
+		expect(ENTRANCE.title).toBeLessThan(ENTRANCE.copy)
+		expect(ENTRANCE.copy).toBeLessThan(ENTRANCE.actions)
+	})
+
+	it("should schedule the reveals from the choreography", async () => {
+		setMediaState({ pointer: "fine", reducedMotion: false })
+		await render()
+
+		const copyLines = host()
+			.querySelector(".hero-copy")
+			?.querySelectorAll("div")
+		const actions = host().querySelectorAll(".hero-actions [data-reveal-item]")
+		const [copyTween] = gsap.getTweensOf(copyLines ?? [])
+		const [actionsTween] = gsap.getTweensOf(actions)
+
+		expect(copyTween?.delay()).toBe(ENTRANCE.copy)
+		expect(actionsTween?.delay()).toBe(ENTRANCE.actions)
 	})
 
 	it("should keep the text static when reduced motion is preferred", async () => {

@@ -20,7 +20,8 @@ export class SplitTextReveal {
 	readonly mode = input<SplitTextMode>("words", {
 		alias: "appSplitTextReveal"
 	})
-	readonly delay = input(0.1)
+	/** Start of this stage in the entrance, in seconds. */
+	readonly at = input(0)
 
 	private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
 
@@ -42,7 +43,7 @@ export class SplitTextReveal {
 				onSplit: (self) =>
 					gsap.from(mode === "words" ? self.words : self.lines, {
 						...(mode === "words" ? WORDS_FROM : LINES_FROM),
-						delay: this.delay()
+						delay: this.at()
 					})
 			})
 		})

@@ -1,11 +1,13 @@
 <section appParallax>
   <article appParallaxLayer [depth]="{ x: -12, y: -10 }">
-    <h1 class="hero-title" appSplitTextReveal="words">SATISFY YOUR BURGER OBSESSION TODAY</h1>
-    <p class="hero-copy" appSplitTextReveal="lines" [delay]="0.5">
+    <h1 class="hero-title" appSplitTextReveal="words" [at]="entrance.title">
+      SATISFY YOUR BURGER OBSESSION TODAY
+    </h1>
+    <p class="hero-copy" appSplitTextReveal="lines" [at]="entrance.copy">
       Welcome to our Burger Paradise, where every bite is a journey into flavor perfection! Indulge
       in a symphony of premium ingredients, expertly crafted patties, and mouthwatering sauces.
     </p>
-    <div class="hero-actions" appRevealItems (revealed)="wiggle.play()">
+    <div class="hero-actions" appRevealItems [at]="entrance.actions" (revealed)="wiggle.play()">
       <a
         #wiggle="appWiggle"
         appWiggle
