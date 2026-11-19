@@ -1,8 +1,10 @@
+import { IMAGE_LOADER } from "@angular/common"
 import { ComponentFixture, TestBed } from "@angular/core/testing"
 import gsap from "gsap"
 import { vi } from "vitest"
 import { resetMediaState, setMediaState } from "../../../test-setup"
 import { WIGGLE_EASE } from "../../shared/animation/gsap"
+import { imageLoader } from "../../shared/image-loader"
 import { buildWhatsappUrl } from "../../shared/whatsapp-link"
 import { APP_CONFIG, AppConfig } from "../../tokens"
 import { ENTRANCE } from "./choreography"
@@ -70,7 +72,10 @@ describe("Hero", () => {
 
 		await TestBed.configureTestingModule({
 			imports: [Hero],
-			providers: [{ provide: APP_CONFIG, useValue: testConfig }]
+			providers: [
+				{ provide: APP_CONFIG, useValue: testConfig },
+				{ provide: IMAGE_LOADER, useValue: imageLoader }
+			]
 		}).compileComponents()
 	})
 
@@ -106,6 +111,19 @@ describe("Hero", () => {
 		expect(link?.getAttribute("href")).toBe(testConfig.menuUrl)
 		expect(link?.target).toBe("_blank")
 		expect(link?.rel).toBe("noopener noreferrer")
+	})
+
+	it("should request the hero image from its responsive variants", async () => {
+		await render()
+		const image = host().querySelector<HTMLImageElement>("figure img")
+
+		expect(image?.getAttribute("src")).toBe("hero-burger.avif")
+		expect(image?.getAttribute("srcset")).toBe(
+			"hero-burger-648.avif 648w, hero-burger-1024.avif 1024w, hero-burger.avif 2048w"
+		)
+		expect(image?.getAttribute("sizes")).toBe(
+			"(max-width: 1700px) 140vw, 64rem"
+		)
 	})
 
 	it("should only mark the action links as reveal targets", async () => {
