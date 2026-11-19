@@ -51,6 +51,16 @@ describe("Header", () => {
 		expect(link?.rel).toBe("noopener noreferrer")
 	})
 
+	it("should render the logo with intrinsic dimensions to avoid layout shift", () => {
+		const logo = (
+			fixture.nativeElement as HTMLElement
+		).querySelector<HTMLImageElement>('img[alt="Burger Shop"]')
+
+		expect(logo?.getAttribute("src")).toBe("favicon.svg")
+		expect(logo?.getAttribute("width")).toBe("50")
+		expect(logo?.getAttribute("height")).toBe("50")
+	})
+
 	it("should label external links for screen readers", () => {
 		const links = (
 			fixture.nativeElement as HTMLElement
