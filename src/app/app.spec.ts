@@ -1,10 +1,13 @@
+import { IMAGE_LOADER } from "@angular/common"
 import { TestBed } from "@angular/core/testing"
 import { App } from "./app"
+import { imageLoader } from "./shared/image-loader"
 
 describe("App", () => {
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [App]
+			imports: [App],
+			providers: [{ provide: IMAGE_LOADER, useValue: imageLoader }]
 		}).compileComponents()
 	})
 
