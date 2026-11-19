@@ -1,10 +1,9 @@
-import { IMAGE_LOADER } from "@angular/common"
 import { ComponentFixture, TestBed } from "@angular/core/testing"
 import gsap from "gsap"
 import { vi } from "vitest"
 import { resetMediaState, setMediaState } from "../../../test-setup"
 import { WIGGLE_EASE } from "../../shared/animation/gsap"
-import { imageLoader } from "../../shared/image-loader"
+import { IMAGE_PROVIDERS } from "../../shared/image-loader"
 import { buildWhatsappUrl } from "../../shared/whatsapp-link"
 import { APP_CONFIG, AppConfig } from "../../tokens"
 import { ENTRANCE } from "./choreography"
@@ -74,7 +73,7 @@ describe("Hero", () => {
 			imports: [Hero],
 			providers: [
 				{ provide: APP_CONFIG, useValue: testConfig },
-				{ provide: IMAGE_LOADER, useValue: imageLoader }
+				...IMAGE_PROVIDERS
 			]
 		}).compileComponents()
 	})
@@ -124,6 +123,15 @@ describe("Hero", () => {
 		expect(image?.getAttribute("sizes")).toBe(
 			"(max-width: 1700px) 140vw, 64rem"
 		)
+	})
+
+	it("should prioritize the hero image as the LCP element", async () => {
+		await render()
+		const image = host().querySelector<HTMLImageElement>("figure img")
+
+		expect(image?.getAttribute("fetchpriority")).toBe("high")
+		expect(image?.getAttribute("loading")).toBe("eager")
+		expect(image?.getAttribute("decoding")).toBe("sync")
 	})
 
 	it("should only mark the action links as reveal targets", async () => {
