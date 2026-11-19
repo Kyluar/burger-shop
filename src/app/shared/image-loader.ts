@@ -8,6 +8,7 @@ const RESPONSIVE_VARIANTS: Record<string, Record<number, string>> = {
 	"hero-burger.avif": {
 		648: "hero-burger-648.avif",
 		1024: "hero-burger-1024.avif",
+		1448: "hero-burger-1448.avif",
 		2048: "hero-burger.avif"
 	}
 }

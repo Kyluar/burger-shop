@@ -8,6 +8,9 @@ describe("imageLoader", () => {
 		expect(imageLoader({ src: "hero-burger.avif", width: 1024 })).toBe(
 			"hero-burger-1024.avif"
 		)
+		expect(imageLoader({ src: "hero-burger.avif", width: 1448 })).toBe(
+			"hero-burger-1448.avif"
+		)
 		expect(imageLoader({ src: "hero-burger.avif", width: 2048 })).toBe(
 			"hero-burger.avif"
 		)
