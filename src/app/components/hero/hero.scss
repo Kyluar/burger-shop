@@ -1,21 +1,3 @@
-// -----------------------------------------------------------------------------
-// Fluid aspect ratio
-// -----------------------------------------------------------------------------
-// Interpolates an aspect ratio linearly between two viewport widths.
-// Example: fluid-ratio(400px, 1.5, 1280px, 3) -> 1.5 at 400px, 3 at 1280px.
-@function fluid-ratio($min-width, $min-ratio, $max-width, $max-ratio) {
-  @return calc(
-    #{$min-ratio} + (100vi - #{$min-width}) * #{$max-ratio - $min-ratio} / #{$max-width -
-      $min-width}
-  );
-}
-
-// Change these four values to test other interpolations.
-$ratio-min-width: 400px;
-$ratio-min: 0.8;
-$ratio-max-width: 1280px;
-$ratio-max: 2.2;
-
 :host {
   display: block;
   height: 100%;
@@ -97,12 +79,21 @@ figure {
     max-height: 100%;
     align-self: end;
 
-    aspect-ratio: fluid-ratio($ratio-min-width, $ratio-min, $ratio-max-width, $ratio-max);
-    // aspect-ratio: 0.8 / 1;
+    // `cover` reveals 1 / (zoom * ratio) of the image height, so the framing stays
+    // stable at every width: 2.5 * 1.4 keeps ~29% of the burger visible, which is
+    // what the fluid curve produced at the design width.
+    aspect-ratio: 2.5;
+    overflow: hidden;
 
     > img {
-      object-fit: none;
+      object-fit: cover;
       object-position: top center;
+
+      // `fill` writes width/height/inset inline on the element, so a percentage
+      // width would need !important to win. Scaling reaches the same zoom without
+      // overriding the directive's inline style.
+      transform: scale(1.4);
+      transform-origin: top center;
     }
   }
 }
