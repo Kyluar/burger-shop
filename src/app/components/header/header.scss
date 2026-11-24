@@ -22,8 +22,11 @@ nav {
 }
 
 .social-icon--whatsapp {
-    // Bundled from `icons/` so the URL esbuild emits is relative to the
-    // stylesheet, which lives inside the locale directory (`/en/`, `/pt-BR/`).
+    // Bundled from `icons/` so esbuild hashes the file and emits a relative URL
+    // (`./media/whatsapp-<hash>.svg`). Component styles are inlined, so that URL
+    // resolves against the document, whose base sits inside the locale directory
+    // (`/pt-BR/`, `/en/`); an absolute `/whatsapp.svg` would point at a root the
+    // localized build no longer emits.
     mask-image: url('./icons/whatsapp.svg');
 }
 
