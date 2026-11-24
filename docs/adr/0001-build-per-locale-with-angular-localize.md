@@ -50,3 +50,18 @@ instead of shipping in Portuguese inside the English page.
   cannot be found. Using locale data for 'pt'.` on every build. That is expected:
   CLDR's `pt` is Brazilian Portuguese, and the locale id stays `pt-BR` because
   the URL and the `<html lang>` are the parts search engines read.
+- Every locale directory is a self-contained artifact, assets included: the CLI
+  copies the public assets into each locale and the bundler emits bundled media
+  once per locale, so identical bytes (hero images, fonts, icons — about 1.5 MB
+  today) are stored once for `/pt-BR/` and once for `/en/`. This duplication is
+  accepted on purpose. It costs nothing on the wire, because a visitor's
+  document only points at files inside its own locale, and little at deploy
+  time, because matching content hashes let the CDN deduplicate. What it does
+  cost is artifact size, plus one re-download for the rare visitor who switches
+  locale, since the two URLs are separate cache entries. Deduplicating would
+  mean serving shared media from an absolute root path, which re-couples every
+  locale build to a published root and breaks deploys under a subpath — the
+  same coupling the switcher, the canonical and the `hreflang` links avoid on
+  purpose. Revisit this when the locale count grows or the media stops being a
+  handful of images; the fix then is media on its own origin or CDN, not moving
+  files around inside `dist`.
