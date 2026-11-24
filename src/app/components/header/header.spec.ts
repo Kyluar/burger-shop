@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing"
+import { ORDER_MESSAGE } from "../../shared/i18n/messages"
 import { buildWhatsappUrl } from "../../shared/whatsapp-link"
 import { APP_CONFIG, AppConfig } from "../../tokens"
 import { Header } from "./header"
@@ -35,7 +36,10 @@ describe("Header", () => {
 		).querySelector<HTMLAnchorElement>('a[aria-label^="WhatsApp"]')
 
 		expect(link?.href).toBe(
-			buildWhatsappUrl(testConfig, { baseUrl: testConfig.whatsappLinkBase })
+			buildWhatsappUrl(testConfig, {
+				baseUrl: testConfig.whatsappLinkBase,
+				message: ORDER_MESSAGE
+			})
 		)
 		expect(link?.target).toBe("_blank")
 		expect(link?.rel).toBe("noopener noreferrer")
@@ -67,8 +71,8 @@ describe("Header", () => {
 		).querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')
 
 		expect([...links].map((link) => link.getAttribute("aria-label"))).toEqual([
-			"WhatsApp (opens in a new tab)",
-			"Instagram (opens in a new tab)"
+			"WhatsApp (abre em uma nova aba)",
+			"Instagram (abre em uma nova aba)"
 		])
 	})
 })

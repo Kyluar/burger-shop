@@ -1,6 +1,7 @@
 import { NgOptimizedImage } from "@angular/common"
 import { Component, inject } from "@angular/core"
 import { MatButtonModule } from "@angular/material/button"
+import { ORDER_MESSAGE } from "../../shared/i18n/messages"
 import { buildWhatsappUrl } from "../../shared/whatsapp-link"
 import { APP_CONFIG } from "../../tokens"
 import { ENTRANCE } from "./choreography"
@@ -32,7 +33,8 @@ export class Hero {
 	protected readonly entrance = ENTRANCE
 
 	protected readonly whatsappUrl = buildWhatsappUrl(this.config, {
-		baseUrl: this.config.whatsappLinkBase
+		baseUrl: this.config.whatsappLinkBase,
+		message: ORDER_MESSAGE
 	})
 	protected readonly menuUrl = this.config.menuUrl
 }

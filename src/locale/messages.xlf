@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="pt-BR" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="header.nav.main" datatype="html">
+        <source>Principal</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.nav.home" datatype="html">
+        <source>Início</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+          <context context-type="linenumber">5,6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.nav.menu" datatype="html">
+        <source>Menu</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.nav.about" datatype="html">
+        <source>Sobre</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+          <context context-type="linenumber">7,9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.nav.social" datatype="html">
+        <source>Redes sociais</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.a11y.whatsapp" datatype="html">
+        <source>WhatsApp (abre em uma nova aba)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+          <context context-type="linenumber">16,17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.a11y.instagram" datatype="html">
+        <source>Instagram (abre em uma nova aba)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+          <context context-type="linenumber">27,28</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.a11y.account" datatype="html">
+        <source>Conta do cliente</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+          <context context-type="linenumber">36,37</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.a11y.bag" datatype="html">
+        <source>Sacola de pedidos</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+          <context context-type="linenumber">45,46</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="hero.title" datatype="html">
+        <source> MATE SUA VONTADE DE HAMBÚRGUER HOJE </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/hero/hero.html</context>
+          <context context-type="linenumber">4,6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="hero.copy" datatype="html">
+        <source> Bem-vindo ao nosso Paraíso dos Hambúrgueres, onde cada mordida é uma viagem à perfeição de sabor! Mergulhe em uma sinfonia de ingredientes premium, hambúrgueres preparados com maestria e molhos de encher a boca d&apos;água. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/hero/hero.html</context>
+          <context context-type="linenumber">7,10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="hero.a11y.order" datatype="html">
+        <source>Pedir agora pelo WhatsApp (abre em uma nova aba)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/hero/hero.html</context>
+          <context context-type="linenumber">22,23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="hero.orderCta" datatype="html">
+        <source>Pedir agora</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/hero/hero.html</context>
+          <context context-type="linenumber">25,28</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="hero.a11y.menu" datatype="html">
+        <source>Ver o menu (abre em uma nova aba)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/hero/hero.html</context>
+          <context context-type="linenumber">33,34</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="hero.menuCta" datatype="html">
+        <source>Ver o menu</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/hero/hero.html</context>
+          <context context-type="linenumber">36,39</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="languageSwitcher.trigger" datatype="html">
+        <source>Idioma: <x id="label" equiv-text="this.current.label"/>. Alterar idioma</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/language-switcher/language-switcher.ts</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="whatsapp.orderMessage" datatype="html">
+        <source>Olá, gostaria de fazer um pedido.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/i18n/messages.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="app.title" datatype="html">
+        <source>Burger Shop — Hambúrgueres artesanais</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/i18n/page-metadata.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="app.description" datatype="html">
+        <source>Hambúrgueres artesanais com ingredientes premium. Peça pelo WhatsApp e conheça nosso menu digital.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/i18n/page-metadata.ts</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

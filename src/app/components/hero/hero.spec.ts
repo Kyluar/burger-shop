@@ -3,6 +3,7 @@ import gsap from "gsap"
 import { vi } from "vitest"
 import { resetMediaState, setMediaState } from "../../../test-setup"
 import { WIGGLE_EASE } from "../../shared/animation/gsap"
+import { ORDER_MESSAGE } from "../../shared/i18n/messages"
 import { IMAGE_PROVIDERS } from "../../shared/image-loader"
 import { buildWhatsappUrl } from "../../shared/whatsapp-link"
 import { APP_CONFIG, AppConfig } from "../../tokens"
@@ -57,7 +58,7 @@ describe("Hero", () => {
 
 	const host = () => fixture.nativeElement as HTMLElement
 	const orderButton = () =>
-		host().querySelector('a[aria-label^="Order Now"]') as HTMLAnchorElement
+		host().querySelector('a[aria-label^="Pedir agora"]') as HTMLAnchorElement
 	const magnetHandlers = () =>
 		registry(elements.added, orderButton(), "mousemove")
 
@@ -91,11 +92,14 @@ describe("Hero", () => {
 	it("should render the order link pointing to WhatsApp", async () => {
 		await render()
 		const link = host().querySelector<HTMLAnchorElement>(
-			'a[aria-label^="Order Now"]'
+			'a[aria-label^="Pedir agora"]'
 		)
 
 		expect(link?.href).toBe(
-			buildWhatsappUrl(testConfig, { baseUrl: testConfig.whatsappLinkBase })
+			buildWhatsappUrl(testConfig, {
+				baseUrl: testConfig.whatsappLinkBase,
+				message: ORDER_MESSAGE
+			})
 		)
 		expect(link?.target).toBe("_blank")
 		expect(link?.rel).toBe("noopener noreferrer")
@@ -104,7 +108,7 @@ describe("Hero", () => {
 	it("should render the menu link pointing to the digital menu", async () => {
 		await render()
 		const link = host().querySelector<HTMLAnchorElement>(
-			'a[aria-label^="View Menu"]'
+			'a[aria-label^="Ver o menu"]'
 		)
 
 		expect(link?.getAttribute("href")).toBe(testConfig.menuUrl)
@@ -168,7 +172,7 @@ describe("Hero", () => {
 		const title = host().querySelector(".hero-title") as HTMLElement
 
 		expect(title.textContent?.trim()).toBe(
-			"SATISFY YOUR BURGER OBSESSION TODAY"
+			"MATE SUA VONTADE DE HAMBÚRGUER HOJE"
 		)
 		// A split title would gain wrapper elements.
 		expect(title.children).toHaveLength(0)
@@ -294,7 +298,7 @@ describe("Hero", () => {
 		const restored = host().querySelector(".hero-title") as HTMLElement
 		expect(restored.children).toHaveLength(0)
 		expect(restored.textContent?.trim()).toBe(
-			"SATISFY YOUR BURGER OBSESSION TODAY"
+			"MATE SUA VONTADE DE HAMBÚRGUER HOJE"
 		)
 	})
 

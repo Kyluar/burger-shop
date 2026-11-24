@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="pt-BR" target-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="header.nav.main" datatype="html">
+        <source>Principal</source>
+        <target>Main</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.nav.home" datatype="html">
+        <source>Início</source>
+        <target>Home</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.nav.menu" datatype="html">
+        <source>Menu</source>
+        <target>Menu</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.nav.about" datatype="html">
+        <source>Sobre</source>
+        <target>About</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.nav.social" datatype="html">
+        <source>Redes sociais</source>
+        <target>Social links</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.a11y.whatsapp" datatype="html">
+        <source>WhatsApp (abre em uma nova aba)</source>
+        <target>WhatsApp (opens in a new tab)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.a11y.instagram" datatype="html">
+        <source>Instagram (abre em uma nova aba)</source>
+        <target>Instagram (opens in a new tab)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.a11y.account" datatype="html">
+        <source>Conta do cliente</source>
+        <target>Customer account</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="header.a11y.bag" datatype="html">
+        <source>Sacola de pedidos</source>
+        <target>Order bag</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/header/header.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="hero.title" datatype="html">
+        <source> MATE SUA VONTADE DE HAMBÚRGUER HOJE </source>
+        <target> SATISFY YOUR BURGER OBSESSION TODAY </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/hero/hero.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="hero.copy" datatype="html">
+        <source> Bem-vindo ao nosso Paraíso dos Hambúrgueres, onde cada mordida é uma viagem à perfeição de sabor! Mergulhe em uma sinfonia de ingredientes premium, hambúrgueres preparados com maestria e molhos de encher a boca d&apos;água. </source>
+        <target> Welcome to our Burger Paradise, where every bite is a journey into flavor perfection! Indulge in a symphony of premium ingredients, expertly crafted patties, and mouthwatering sauces. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/hero/hero.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="hero.a11y.order" datatype="html">
+        <source>Pedir agora pelo WhatsApp (abre em uma nova aba)</source>
+        <target>Order now via WhatsApp (opens in a new tab)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/hero/hero.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="hero.orderCta" datatype="html">
+        <source>Pedir agora</source>
+        <target>Order now</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/hero/hero.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="hero.a11y.menu" datatype="html">
+        <source>Ver o menu (abre em uma nova aba)</source>
+        <target>View the menu (opens in a new tab)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/hero/hero.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="hero.menuCta" datatype="html">
+        <source>Ver o menu</source>
+        <target>View the menu</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/hero/hero.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="languageSwitcher.trigger" datatype="html">
+        <source>Idioma: <x id="label" equiv-text="this.current.label"/>. Alterar idioma</source>
+        <target>Language: <x id="label" equiv-text="this.current.label"/>. Change language</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/language-switcher/language-switcher.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="whatsapp.orderMessage" datatype="html">
+        <source>Olá, gostaria de fazer um pedido.</source>
+        <target>Hi, I&apos;d like to place an order.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/i18n/messages.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="app.title" datatype="html">
+        <source>Burger Shop — Hambúrgueres artesanais</source>
+        <target>Burger Shop — Handcrafted burgers</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/i18n/page-metadata.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="app.description" datatype="html">
+        <source>Hambúrgueres artesanais com ingredientes premium. Peça pelo WhatsApp e conheça nosso menu digital.</source>
+        <target>Handcrafted burgers made with premium ingredients. Order on WhatsApp and browse our digital menu.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shared/i18n/page-metadata.ts</context>
+        </context-group>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

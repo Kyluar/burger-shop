@@ -22,9 +22,11 @@ nav {
 }
 
 .social-icon--whatsapp {
-    mask-image: url('/whatsapp.svg');
+    // Bundled from `icons/` so the URL esbuild emits is relative to the
+    // stylesheet, which lives inside the locale directory (`/en/`, `/pt-BR/`).
+    mask-image: url('./icons/whatsapp.svg');
 }
 
 .social-icon--instagram {
-    mask-image: url('/instagram.svg');
+    mask-image: url('./icons/instagram.svg');
 }

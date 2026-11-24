@@ -1,19 +1,20 @@
 <header>
   <mat-toolbar>
     <img ngSrc="favicon.svg" alt="Burger Shop" width="50" height="50" disableOptimizedSrcset />
-    <nav aria-label="Main">
-      <a href="#" matButton>Home</a>
-      <a href="#" matButton>Menu</a>
-      <a href="#" matButton>About</a>
+    <nav aria-label="Principal" i18n-aria-label="@@header.nav.main">
+      <a href="#" matButton i18n="@@header.nav.home">Início</a>
+      <a href="#" matButton i18n="@@header.nav.menu">Menu</a>
+      <a href="#" matButton i18n="@@header.nav.about">Sobre</a>
     </nav>
-    <nav aria-label="Social links">
+    <nav aria-label="Redes sociais" i18n-aria-label="@@header.nav.social">
       <a
         title="WhatsApp"
         [href]="whatsappUrl"
         target="_blank"
         rel="noopener noreferrer"
         matIconButton
-        aria-label="WhatsApp (opens in a new tab)"
+        aria-label="WhatsApp (abre em uma nova aba)"
+        i18n-aria-label="@@header.a11y.whatsapp"
       >
         <span class="social-icon social-icon--whatsapp" aria-hidden="true"></span>
       </a>
@@ -23,16 +24,30 @@
         target="_blank"
         rel="noopener noreferrer"
         matIconButton
-        aria-label="Instagram (opens in a new tab)"
+        aria-label="Instagram (abre em uma nova aba)"
+        i18n-aria-label="@@header.a11y.instagram"
       >
         <span class="social-icon social-icon--instagram" aria-hidden="true"></span>
       </a>
-      <a title="User" href="#" matIconButton aria-label="icon button with a person icon">
+      <a
+        title="User"
+        href="#"
+        matIconButton
+        aria-label="Conta do cliente"
+        i18n-aria-label="@@header.a11y.account"
+      >
         <mat-icon>person</mat-icon>
       </a>
-      <a title="Bag" href="#" matIconButton aria-label="icon button with a shopping bag icon">
+      <a
+        title="Bag"
+        href="#"
+        matIconButton
+        aria-label="Sacola de pedidos"
+        i18n-aria-label="@@header.a11y.bag"
+      >
         <mat-icon>shopping_bag</mat-icon>
       </a>
+      <app-language-switcher />
     </nav>
   </mat-toolbar>
 </header>

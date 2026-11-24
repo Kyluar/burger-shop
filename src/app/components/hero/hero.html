@@ -1,11 +1,12 @@
 <section appParallax>
   <article>
-    <h1 class="hero-title" appSplitTextReveal="words" [at]="entrance.title">
-      SATISFY YOUR BURGER OBSESSION TODAY
+    <h1 class="hero-title" appSplitTextReveal="words" [at]="entrance.title" i18n="@@hero.title">
+      MATE SUA VONTADE DE HAMBÚRGUER HOJE
     </h1>
-    <p class="hero-copy" appSplitTextReveal="lines" [at]="entrance.copy">
-      Welcome to our Burger Paradise, where every bite is a journey into flavor perfection! Indulge
-      in a symphony of premium ingredients, expertly crafted patties, and mouthwatering sauces.
+    <p class="hero-copy" appSplitTextReveal="lines" [at]="entrance.copy" i18n="@@hero.copy">
+      Bem-vindo ao nosso Paraíso dos Hambúrgueres, onde cada mordida é uma viagem à perfeição de
+      sabor! Mergulhe em uma sinfonia de ingredientes premium, hambúrgueres preparados com maestria
+      e molhos de encher a boca d'água.
     </p>
     <div class="hero-actions" appRevealItems [at]="entrance.actions" (revealed)="wiggle.play()">
       <a
@@ -18,9 +19,10 @@
         target="_blank"
         rel="noopener noreferrer"
         matButton="filled"
-        aria-label="Order Now via WhatsApp (opens in a new tab)"
+        aria-label="Pedir agora pelo WhatsApp (abre em uma nova aba)"
+        i18n-aria-label="@@hero.a11y.order"
       >
-        <span #orderLabel class="order-label">Order Now</span>
+        <span #orderLabel class="order-label" i18n="@@hero.orderCta">Pedir agora</span>
       </a>
       <a
         data-reveal-item
@@ -28,8 +30,10 @@
         target="_blank"
         rel="noopener noreferrer"
         matButton="text"
-        aria-label="View Menu (opens in a new tab)"
-        >View Menu</a
+        aria-label="Ver o menu (abre em uma nova aba)"
+        i18n-aria-label="@@hero.a11y.menu"
+        i18n="@@hero.menuCta"
+        >Ver o menu</a
       >
     </div>
   </article>

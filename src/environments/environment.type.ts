@@ -8,4 +8,12 @@ export type Environment = {
 	instagramUrl: string
 	/** Digital menu URL. */
 	menuUrl: string
+	/**
+	 * Public origin of the site, without a trailing slash (e.g.
+	 * "https://burgershop.example"). Used to build the canonical URL, the
+	 * `hreflang` links and `og:url`, which search engines and social crawlers
+	 * only accept as absolute URLs. When it is not set, those tags are emitted
+	 * with relative paths (canonical only) or skipped.
+	 */
+	siteUrl?: string
 }

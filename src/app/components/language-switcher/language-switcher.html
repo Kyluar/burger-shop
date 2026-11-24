@@ -1,0 +1,22 @@
+<button
+  type="button"
+  matIconButton
+  [matMenuTriggerFor]="languages"
+  [attr.aria-label]="triggerLabel"
+>
+  <mat-icon>language</mat-icon>
+</button>
+
+<mat-menu #languages="matMenu">
+  @for (locale of options; track locale.id) {
+    <a
+      mat-menu-item
+      [href]="locale.path"
+      [hreflang]="locale.id"
+      [lang]="locale.id"
+      [attr.aria-current]="locale.id === current.id ? 'true' : null"
+    >
+      {{ locale.label }}
+    </a>
+  }
+</mat-menu>
