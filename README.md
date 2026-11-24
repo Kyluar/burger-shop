@@ -54,6 +54,34 @@ ng e2e
 
 Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
 
+## Internationalization
+
+The copy is written in Brazilian Portuguese and translated to English at build
+time with `@angular/localize` (see
+[the ADR](./docs/adr/0001-build-per-locale-with-angular-localize.md)). Each
+locale is a prerendered directory: `/pt-BR/` and `/en/`.
+
+```bash
+pnpm start       # dev server, pt-BR only
+pnpm start:en    # dev server, English build
+pnpm build       # both locales into dist/, plus the root redirect
+```
+
+`ng serve` only handles one locale at a time, so the two commands above.
+
+### Adding or changing copy
+
+1. Write the text in the source locale, with a custom id:
+   - in a template: `i18n="@@hero.title"` (also `i18n-aria-label="@@…"` for
+     attributes that screen readers read);
+   - in TypeScript: `$localize`:@@whatsapp.orderMessage:Olá, tudo bem?``.
+2. Run `pnpm extract-i18n`. It rewrites `src/locale/messages.xlf`, the catalog of
+   everything that needs a translation.
+3. Add the matching `<trans-unit>` to `src/locale/messages.en.xlf`.
+
+A missing translation is a build error in production, so the English page can
+never ship Portuguese text by accident.
+
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
