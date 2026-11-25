@@ -172,7 +172,7 @@ describe("Hero", () => {
 		const title = host().querySelector(".hero-title") as HTMLElement
 
 		expect(title.textContent?.trim()).toBe(
-			"Mate Sua Vontade de Hambúrguer Hoje"
+			"Sua Fome Pede um Hambúrguer no Capricho."
 		)
 		// A split title would gain wrapper elements.
 		expect(title.children).toHaveLength(0)
@@ -298,7 +298,7 @@ describe("Hero", () => {
 		const restored = host().querySelector(".hero-title") as HTMLElement
 		expect(restored.children).toHaveLength(0)
 		expect(restored.textContent?.trim()).toBe(
-			"Mate Sua Vontade de Hambúrguer Hoje"
+			"Sua Fome Pede um Hambúrguer no Capricho."
 		)
 	})
 

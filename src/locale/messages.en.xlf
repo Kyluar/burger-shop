@@ -66,15 +66,15 @@
         </context-group>
       </trans-unit>
       <trans-unit id="hero.title" datatype="html">
-        <source> Mate Sua Vontade de Hambúrguer Hoje </source>
-        <target> Satisfy Your Burger Obsession Today </target>
+        <source> Sua Fome Pede um Hambúrguer no Capricho. </source>
+        <target> Your Cravings Deserve a Burger Made with Care. </target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/hero/hero.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="hero.copy" datatype="html">
-        <source> Bem-vindo ao nosso Paraíso dos Hambúrgueres, onde cada mordida é uma viagem à perfeição de sabor! Mergulhe em uma sinfonia de ingredientes premium, hambúrgueres preparados com maestria e molhos de encher a boca d&apos;água. </source>
-        <target> Welcome to our Burger Paradise, where every bite is a journey into flavor perfection! Indulge in a symphony of premium ingredients, expertly crafted patties, and mouthwatering sauces. </target>
+        <source> Hambúrguer artesanal, combinações irresistíveis e muito sabor em cada mordida. </source>
+        <target> Handcrafted burgers, irresistible combinations and bold flavor in every bite. </target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/hero/hero.html</context>
         </context-group>

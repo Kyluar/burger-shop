@@ -66,52 +66,52 @@
         </context-group>
       </trans-unit>
       <trans-unit id="hero.title" datatype="html">
-        <source> Mate Sua Vontade de Hambúrguer Hoje </source>
+        <source> Sua Fome Pede um Hambúrguer no Capricho. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/hero/hero.html</context>
           <context context-type="linenumber">4,6</context>
         </context-group>
       </trans-unit>
       <trans-unit id="hero.copy" datatype="html">
-        <source> Bem-vindo ao nosso Paraíso dos Hambúrgueres, onde cada mordida é uma viagem à perfeição de sabor! Mergulhe em uma sinfonia de ingredientes premium, hambúrgueres preparados com maestria e molhos de encher a boca d&apos;água. </source>
+        <source> Hambúrguer artesanal, combinações irresistíveis e muito sabor em cada mordida. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/hero/hero.html</context>
-          <context context-type="linenumber">7,10</context>
+          <context context-type="linenumber">7,9</context>
         </context-group>
       </trans-unit>
       <trans-unit id="hero.a11y.order" datatype="html">
         <source>Pedir agora pelo WhatsApp (abre em uma nova aba)</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/hero/hero.html</context>
-          <context context-type="linenumber">22,23</context>
+          <context context-type="linenumber">20,21</context>
         </context-group>
       </trans-unit>
       <trans-unit id="hero.orderCta" datatype="html">
         <source>Pedir agora</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/hero/hero.html</context>
-          <context context-type="linenumber">25,28</context>
+          <context context-type="linenumber">23,26</context>
         </context-group>
       </trans-unit>
       <trans-unit id="hero.a11y.menu" datatype="html">
         <source>Ver o menu (abre em uma nova aba)</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/hero/hero.html</context>
-          <context context-type="linenumber">33,34</context>
+          <context context-type="linenumber">31,32</context>
         </context-group>
       </trans-unit>
       <trans-unit id="hero.menuCta" datatype="html">
         <source>Ver o menu</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/hero/hero.html</context>
-          <context context-type="linenumber">36,39</context>
+          <context context-type="linenumber">34,37</context>
         </context-group>
       </trans-unit>
       <trans-unit id="languageSwitcher.trigger" datatype="html">
         <source>Idioma: <x id="label" equiv-text="this.current.label"/>. Alterar idioma</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/language-switcher/language-switcher.ts</context>
-          <context context-type="linenumber">20</context>
+          <context context-type="linenumber">21</context>
         </context-group>
       </trans-unit>
       <trans-unit id="whatsapp.orderMessage" datatype="html">
@@ -125,14 +125,14 @@
         <source>Burger Shop — Hambúrgueres artesanais</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/i18n/page-metadata.ts</context>
-          <context context-type="linenumber">11</context>
+          <context context-type="linenumber">12</context>
         </context-group>
       </trans-unit>
       <trans-unit id="app.description" datatype="html">
         <source>Hambúrgueres artesanais com ingredientes premium. Peça pelo WhatsApp e conheça nosso menu digital.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/i18n/page-metadata.ts</context>
-          <context context-type="linenumber">12</context>
+          <context context-type="linenumber">13</context>
         </context-group>
       </trans-unit>
     </body>
