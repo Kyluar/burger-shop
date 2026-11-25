@@ -173,6 +173,8 @@ alternatives, page metadata and the prefilled order message.
   `_redirects` rule (Netlify, Cloudflare Pages) and an HTML fallback with a refresh plus a script for
   hosts without redirect rules (GitHub Pages, S3). The fallback keeps its canonical pointing at the
   locale URL, so a soft redirect does not become the indexed page.
+- The same step writes a `serve.json` for the local preview, so `pnpm preview` answers `/` with the
+  301 a host applies instead of the soft redirect, and what is checked locally is the built artifact.
 - The redirect lives in the build output rather than in the public assets directory, because public
   assets are copied into every locale's output folder.
 - Vercel reads its own configuration format; the equivalent rule is documented rather than

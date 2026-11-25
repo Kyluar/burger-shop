@@ -65,9 +65,17 @@ locale is a prerendered directory: `/pt-BR/` and `/en/`.
 pnpm start       # dev server, pt-BR only
 pnpm start:en    # dev server, English build
 pnpm build       # both locales into dist/, plus the root redirect
+pnpm preview     # build, then serve dist/ so the switcher works
 ```
 
-`ng serve` only handles one locale at a time, so the two commands above.
+`ng serve` only handles one locale at a time, so the two commands above. The
+switcher links to `/pt-BR/` and `/en/`, and a single-locale dev server answers
+any other path with the one document it built — so clicking "English" under
+`pnpm start` reloads the Portuguese page. To click through both languages, use
+`pnpm preview`: it builds every locale and serves `dist/` with
+[`serve`](https://github.com/vercel/serve). The build writes a `serve.json` next
+to the documents, so the preview answers `/` with the same 301 as the host
+instead of the meta-refresh fallback page.
 
 ### Adding or changing copy
 

@@ -40,10 +40,16 @@ instead of shipping in Portuguese inside the English page.
 ## Consequences
 
 - `ng serve` supports a single locale at a time: `pnpm start` serves pt-BR,
-  `pnpm start:en` serves the English build.
-- `/` is not produced by the build. `scripts/write-root-redirect.mjs` writes a
-  301 rule (`_redirects`) plus an HTML fallback for hosts without redirect
-  configuration.
+  `pnpm start:en` serves the English build. Because the switcher is a pair of
+  links to the localized documents, a single-locale dev server cannot honour
+  them: it falls back to the one document it built for any other path. `pnpm
+  preview` builds every locale and serves `dist/` with `serve`, for checking the
+  switcher locally.
+- `/` is not produced by the build. `scripts/write-root-redirect.mjs` writes, in
+  the output folder, a 301 rule (`_redirects`), an HTML fallback for hosts
+  without redirect configuration, and the `serve.json` that `pnpm preview` reads
+  from the directory it serves — so the root redirect is written from one place,
+  in the `i18n.sourceLocale` declared in `angular.json`.
 - `siteUrl` in `environments/environment.ts` is what turns the canonical and
   `hreflang` links into absolute URLs; without it they stay relative.
 - Angular has no `pt-BR` locale data, so the CLI logs `Locale data for 'pt-BR'
