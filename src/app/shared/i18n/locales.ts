@@ -19,6 +19,12 @@ export type LocaleOption = {
 	path: string
 }
 
+/**
+ * The locale a visitor lands on: `x-default`, the fallback for an unknown
+ * `LOCALE_ID`, and the destination of the redirect the build writes for `/`.
+ * It must stay equal to `i18n.sourceLocale` in `angular.json`, which is where
+ * `scripts/write-root-redirect.mjs` reads it from.
+ */
 export const DEFAULT_LOCALE: LocaleId = "pt-BR"
 
 export const LOCALES: readonly LocaleOption[] = [

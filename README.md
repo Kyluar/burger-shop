@@ -77,6 +77,21 @@ any other path with the one document it built — so clicking "English" under
 to the documents, so the preview answers `/` with the same 301 as the host
 instead of the meta-refresh fallback page.
 
+### Changing the default locale
+
+The default locale — the one `/` redirects to, the `x-default` of the
+`hreflang` set and the fallback for an unknown `LOCALE_ID` — is written in two
+places:
+
+- `i18n.sourceLocale` in `angular.json`, from which
+  `scripts/write-root-redirect.mjs` generates `_redirects`, `index.html` and
+  `serve.json`;
+- `DEFAULT_LOCALE` in `src/app/shared/i18n/locales.ts`, the runtime mirror the
+  metadata and the fallback read.
+
+Change both together; the generated redirect files follow `angular.json` on the
+next build.
+
 ### Adding or changing copy
 
 1. Write the text in the source locale, with a custom id:

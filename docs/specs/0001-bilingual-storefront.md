@@ -112,6 +112,13 @@ alternatives, page metadata and the prefilled order message.
   failing, so a build with a locale missing from the registry still renders.
 - The registry is also the switcher's data source, so adding a third language is a change to the
   build configuration plus one registry entry.
+- The default locale — where `/` lands, what `x-default` points at and what an unknown `LOCALE_ID`
+  falls back to — is the `i18n.sourceLocale` of the workspace build configuration, which the root
+  redirect is generated from, and `DEFAULT_LOCALE` in the registry, the runtime copy of the same
+  value. Sharing the value with the source locale is a choice, not a consequence: the copy is
+  written in the language the bare domain should open, so one value carries both roles — but the
+  build configuration stays the source of truth and the registry mirrors it, so changing one is
+  changing the other.
 
 ### Build and prerender
 

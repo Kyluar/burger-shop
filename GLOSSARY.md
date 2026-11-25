@@ -15,6 +15,13 @@ The locale the copy is written in before translation (`pt-BR`). Editing copy
 means editing the source locale first.
 _Avoid_: Default language, original language
 
+**Default locale**:
+The locale a visitor lands on at `/`, the one `x-default` points at, and the one
+an unknown `LOCALE_ID` falls back to (`pt-BR`). Declared as `i18n.sourceLocale`
+in `angular.json`, which the root redirect is generated from; `DEFAULT_LOCALE` in
+the locale registry is the runtime mirror of it.
+_Avoid_: Primary language, main language
+
 **Translation catalog**:
 The file holding the translations of one locale (`src/locale/messages.en.xlf`),
 keyed by the ids declared at the source text.
