@@ -31,6 +31,15 @@ html {
       density: 0,
     )
   );
+
+  @include mat.theme-overrides(
+    (
+      body-large: var(--mat-sys-body-large-weight) var(--mat-sys-body-large-size) /
+        var(--mat-sys-body-large-line-height) var(--mat-sys-body-large-font),
+      body-large-size: 1.2rem,
+      body-large-line-height: calc(var(--mat-sys-body-large-size) * 1.5),
+    )
+  );
 }
 
 body {
@@ -47,7 +56,6 @@ body {
   font: var(--mat-sys-body-medium);
   -webkit-font-smoothing: antialiased;
 }
-
 
 html,
 body {
