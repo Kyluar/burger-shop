@@ -115,7 +115,11 @@ figure {
 @media (prefers-reduced-motion: no-preference) {
   figure {
     filter: blur(20px);
-    transform: scale(1.08);
+
+    // Smaller than the final box on purpose: growing into place never reaches
+    // past the page, which is what keeps the scrollbar away. A start above 1
+    // overflows the bottom padding by a pixel and shows it for the whole delay.
+    transform: scale(0.94);
   }
 }
 
