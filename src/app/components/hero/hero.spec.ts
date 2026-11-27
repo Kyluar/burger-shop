@@ -45,6 +45,25 @@ const registry = (
 	return handlers
 }
 
+/**
+ * Start scale of the burger reveal, read from the stylesheet the test build
+ * injects into the document. jsdom resolves neither media queries nor layout, so
+ * `scrollHeight` and `getComputedStyle` cannot see the overflow; the declared
+ * start is the only observable cause of it.
+ */
+const motionFigureScale = () => {
+	const styles = [...document.head.querySelectorAll("style")]
+		.map((style) => style.textContent ?? "")
+		.join("\n")
+	const rule =
+		/@media \(prefers-reduced-motion: no-preference\)\s*\{([^}]*)\}/.exec(
+			styles
+		)?.[1]
+	const match = rule ? /transform:\s*scale\(([\d.]+)\)/.exec(rule) : null
+
+	return match ? Number(match[1]) : Number.NaN
+}
+
 describe("Hero", () => {
 	let fixture: ComponentFixture<Hero>
 	let elements: ReturnType<typeof spyOnListeners>
@@ -189,6 +208,18 @@ describe("Hero", () => {
 			.filter((tween) => tween.vars.filter)
 
 		expect(focusTweens).toHaveLength(0)
+	})
+
+	it("should not grow the burger past its box while it is revealed", async () => {
+		await render()
+
+		const scale = motionFigureScale()
+
+		// Growing into place is what keeps the scrollbar away: the page gives the
+		// figure only 2rem of bottom padding, so a start above 1 overflows it and
+		// shows the bar for the whole delay before the tween even begins.
+		expect(scale).toBeGreaterThan(0)
+		expect(scale).toBeLessThanOrEqual(1)
 	})
 
 	it("should keep the text static when reduced motion is preferred", async () => {
