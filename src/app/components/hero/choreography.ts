@@ -8,11 +8,13 @@
  * into the next one. If that becomes a real problem, the next step is a
  * conductor that sequences the stages.
  *
- * `actions` is last on purpose: its completion is the signal that starts the
- * wiggle (`(revealed)="wiggle.play()"`).
+ * `actions` finishes last on purpose: its completion is the signal that starts
+ * the wiggle (`(revealed)="wiggle.play()"`). A stage may start after it, as long
+ * as it lands before the buttons do.
  */
 export const ENTRANCE = {
 	title: 0.1,
 	copy: 0.5,
-	actions: 1
+	actions: 1,
+	burger: 1.2
 } as const

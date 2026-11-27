@@ -109,6 +109,24 @@ figure {
   }
 }
 
+// The burger is painted from the first frame: a blur reveals it without touching
+// `opacity`, which is what keeps the hero image as the LCP element. `BlurReveal`
+// only resolves these values, so the tween needs no breakpoint logic of its own.
+@media (prefers-reduced-motion: no-preference) {
+  figure {
+    filter: blur(20px);
+    transform: scale(1.08);
+  }
+}
+
+@media (width <= 1700px) and (prefers-reduced-motion: no-preference) {
+  figure {
+    // Full-bleed here, so the zoom pump would read as a camera move.
+    filter: blur(12px);
+    transform: none;
+  }
+}
+
 // Mouse parallax translates these two layers on every pointer move. The hint is
 // scoped to precise pointers because that's the only case the effect runs (see
 // the matching query in shared/animation/gsap.ts).

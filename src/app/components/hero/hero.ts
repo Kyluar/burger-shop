@@ -5,6 +5,7 @@ import { ORDER_MESSAGE } from "../../shared/i18n/messages"
 import { buildWhatsappUrl } from "../../shared/whatsapp-link"
 import { APP_CONFIG } from "../../tokens"
 import { ENTRANCE } from "./choreography"
+import { BlurReveal } from "./directives/blur-reveal"
 import { Magnetic } from "./directives/magnetic"
 import { Parallax, ParallaxLayer } from "./directives/parallax"
 import { RevealItems } from "./directives/reveal-items"
@@ -15,6 +16,7 @@ import { Wiggle } from "./directives/wiggle"
 	imports: [
 		NgOptimizedImage,
 		MatButtonModule,
+		BlurReveal,
 		Magnetic,
 		Parallax,
 		ParallaxLayer,

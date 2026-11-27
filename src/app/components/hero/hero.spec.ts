@@ -147,9 +147,11 @@ describe("Hero", () => {
 	})
 
 	it("should keep the entrance stages in order", () => {
-		// The wiggle starts when the last stage lands, so `actions` must be last.
+		// The wiggle starts when the actions land, so they must still finish last.
 		expect(ENTRANCE.title).toBeLessThan(ENTRANCE.copy)
 		expect(ENTRANCE.copy).toBeLessThan(ENTRANCE.actions)
+		// The burger joins the copy instead of following the buttons.
+		expect(ENTRANCE.copy).toBeLessThan(ENTRANCE.burger)
 	})
 
 	it("should schedule the reveals from the choreography", async () => {
@@ -165,6 +167,28 @@ describe("Hero", () => {
 
 		expect(copyTween?.delay()).toBe(ENTRANCE.copy)
 		expect(actionsTween?.delay()).toBe(ENTRANCE.actions)
+	})
+
+	it("should schedule the burger reveal from the choreography", async () => {
+		setMediaState({ pointer: "fine", reducedMotion: false })
+		await render()
+
+		const figure = host().querySelector("figure")
+		const [focusTween] = gsap
+			.getTweensOf(figure ?? [])
+			.filter((tween) => tween.vars.filter)
+
+		expect(focusTween?.delay()).toBe(ENTRANCE.burger)
+	})
+
+	it("should leave the burger sharp when reduced motion is preferred", async () => {
+		await render()
+		const figure = host().querySelector("figure")
+		const focusTweens = gsap
+			.getTweensOf(figure ?? [])
+			.filter((tween) => tween.vars.filter)
+
+		expect(focusTweens).toHaveLength(0)
 	})
 
 	it("should keep the text static when reduced motion is preferred", async () => {

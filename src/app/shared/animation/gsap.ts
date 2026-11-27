@@ -50,3 +50,13 @@ export const LINES_FROM = {
 	ease: "power3",
 	stagger: 0.25
 } satisfies gsap.TweenVars
+
+// The blurred, scaled state this resolves lives in the stylesheet, so the
+// element is painted from the first frame; that is also why the values are
+// breakpoint-agnostic.
+export const FOCUS_IN = {
+	filter: "blur(0px)",
+	scale: 1,
+	duration: 0.7,
+	ease: "power2.out"
+} satisfies gsap.TweenVars
