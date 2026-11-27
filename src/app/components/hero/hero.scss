@@ -64,7 +64,7 @@ figure {
   width: 1024px;
 
   > img {
-    object-fit: cover;
+    object-fit: contain;
     object-position: right center;
   }
 }
