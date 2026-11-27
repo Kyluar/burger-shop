@@ -6,7 +6,7 @@
  *
  * The values are absolute starts, so a stage that grows longer can still reach
  * into the next one. If that becomes a real problem, the next step is a
- * conductor that sequences the stages (see `docs/hero-refactor.md`, item 4.1).
+ * conductor that sequences the stages.
  *
  * `actions` is last on purpose: its completion is the signal that starts the
  * wiggle (`(revealed)="wiggle.play()"`).
