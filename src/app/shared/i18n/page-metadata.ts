@@ -9,7 +9,7 @@ import {
 	localeOption
 } from "./locales"
 
-const APP_TITLE = $localize`:@@app.title:Burger Shop — Hambúrgueres artesanais`
+const APP_TITLE = $localize`:@@app.title:Burger Shop`
 const APP_DESCRIPTION = $localize`:@@app.description:Hambúrgueres artesanais com ingredientes premium. Peça pelo WhatsApp e conheça nosso menu digital.`
 
 /** Open Graph expects a language and a territory, not a BCP 47 tag. */

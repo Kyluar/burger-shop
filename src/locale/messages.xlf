@@ -122,7 +122,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="app.title" datatype="html">
-        <source>Burger Shop — Hambúrgueres artesanais</source>
+        <source>Burger Shop</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shared/i18n/page-metadata.ts</context>
           <context context-type="linenumber">12</context>

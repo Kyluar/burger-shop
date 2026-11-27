@@ -46,9 +46,7 @@ describe("PageMetadata", () => {
 	it("should set the localized title and description", () => {
 		create()
 
-		expect(TestBed.inject(Title).getTitle()).toBe(
-			"Burger Shop — Hambúrgueres artesanais"
-		)
+		expect(TestBed.inject(Title).getTitle()).toBe("Burger Shop")
 		expect(
 			TestBed.inject(Meta).getTag('name="description"')?.content
 		).toContain("Hambúrgueres artesanais")
