@@ -1,7 +1,6 @@
 import { NgOptimizedImage } from "@angular/common"
 import { Component, inject } from "@angular/core"
 import { MatButtonModule } from "@angular/material/button"
-import { MatIconModule } from "@angular/material/icon"
 import { MatToolbarModule } from "@angular/material/toolbar"
 import { ORDER_MESSAGE } from "../../shared/i18n/messages"
 import { buildWhatsappUrl } from "../../shared/whatsapp-link"
@@ -13,7 +12,6 @@ import { LanguageSwitcher } from "../language-switcher/language-switcher"
 		NgOptimizedImage,
 		MatToolbarModule,
 		MatButtonModule,
-		MatIconModule,
 		LanguageSwitcher
 	],
 	selector: "app-header",
