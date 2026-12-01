@@ -1,0 +1,48 @@
+@use 'sass:map';
+
+// Single source of truth for the width queries of every stylesheet. A key is
+// the lower bound of its step, so `up('md')` starts at 960px and `down('md')`
+// stops right before it: the pair covers the whole width range with neither a
+// gap nor an overlap at the boundary.
+//
+// The first three values are the boundaries `@angular/cdk/layout` uses, so a
+// `BreakpointObserver` fed with the same numbers agrees with the CSS. `xl` is
+// the width the hero composition was drawn for, not a device class.
+$breakpoints: (
+  sm: 600px,
+  md: 960px,
+  lg: 1280px,
+  xl: 1700px,
+);
+
+@function value($name) {
+  @if not map.has-key($breakpoints, $name) {
+    @error 'Unknown breakpoint `#{$name}`. Available: #{map.keys($breakpoints)}.';
+  }
+
+  @return map.get($breakpoints, $name);
+}
+
+/// Styles that apply from `$name` upwards.
+@mixin up($name) {
+  // Range syntax instead of `min-width`/`max-width`: the legacy pair leaves a
+  // sub-pixel band uncovered on fractional device pixel ratios, while
+  // `width >= 600px` and `width < 600px` hand over exactly at 600px.
+  @media (width >= #{value($name)}) {
+    @content;
+  }
+}
+
+/// Styles that apply below `$name`, the exact counterpart of `up`.
+@mixin down($name) {
+  @media (width < #{value($name)}) {
+    @content;
+  }
+}
+
+/// Styles for a single band, e.g. `@include between('md', 'xl')`.
+@mixin between($from, $to) {
+  @media (#{value($from)} <= width < #{value($to)}) {
+    @content;
+  }
+}
