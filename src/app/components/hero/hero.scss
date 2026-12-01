@@ -1,3 +1,5 @@
+@use 'breakpoints' as bp;
+
 :host {
   display: block;
   height: 100%;
@@ -69,7 +71,7 @@ figure {
   }
 }
 
-@media (width <= 1700px) {
+@include bp.down('xl') {
   article {
     max-width: 100%;
     justify-self: center;
@@ -103,7 +105,7 @@ figure {
 
 // // Phones: the copy needs the full width, otherwise 50% squeezes the title
 // // into many short lines even with the fluid font size.
-@media (width <= 600px) {
+@include bp.down('sm') {
   article {
     padding-inline: 1rem;
   }
@@ -123,7 +125,7 @@ figure {
   }
 }
 
-@media (width <= 1700px) and (prefers-reduced-motion: no-preference) {
+@media (width < #{bp.value('xl')}) and (prefers-reduced-motion: no-preference) {
   figure {
     // Full-bleed here, so the zoom pump would read as a camera move.
     filter: blur(12px);
