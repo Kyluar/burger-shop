@@ -80,14 +80,18 @@ figure {
 
 @include bp.down('lg') {
   section {
-    // One row per element instead of the split layout's stack: the copy keeps
-    // its own height and the burger takes whatever is left. Overlapping the
-    // two is what used to break — the bread is ~57% down its own box, so any
-    // band tall enough to reach the bottom edge also climbed over the buttons
-    // on a short viewport. The `0` floor is what lets the band shrink: a `1fr`
-    // track has an `auto` minimum that the burger's own height would expand.
-    grid-template-rows: auto minmax(0, 1fr);
-    row-gap: 1.5rem;
+    // Stacked, the two elements are one group that is centred in the section:
+    // on a tall phone the burger fits whole, so the space it leaves is split
+    // above and below the group instead of pooling as a hole under the
+    // buttons. On a short viewport there is no free space and the band shrinks
+    // (the `0` floor on the flex item), which is what crops the bread.
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    // `safe`: a viewport too short for the copy and the burger together pushes
+    // the group down instead of clipping the heading above the section.
+    justify-content: safe center;
+    gap: 1.5rem;
 
     // The bread is cut by the bottom edge of the viewport, not by a gutter, so
     // the section grows through the app's bottom padding.
@@ -95,26 +99,23 @@ figure {
   }
 
   article {
-    grid-row: 1 / 2;
+    flex: 0 0 auto;
     max-width: 100%;
-    justify-self: center;
     align-items: center;
     text-align: center;
   }
 
   figure {
-    grid-row: 2 / 3;
-    justify-self: stretch;
-    align-self: end;
+    flex: 0 1 auto;
 
     width: 100%;
     height: auto;
-    max-height: 100%;
+    min-height: 0;
     overflow: hidden;
 
     // The cutout's own box, crown to bottom bun, is 0.888x its width, so the
-    // burger is whole on a tall viewport. Anything shorter clamps the band to
-    // the row and crops the bottom bun, which is the bleed.
+    // burger is whole on a tall viewport. Anything shorter clamps the band and
+    // crops the bottom bun, which is the bleed.
     aspect-ratio: 1.13;
 
     > img {
