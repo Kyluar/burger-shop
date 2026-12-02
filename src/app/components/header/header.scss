@@ -1,9 +1,19 @@
 @use '@angular/material' as mat;
+@use 'breakpoints' as bp;
 
 mat-toolbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
+    // The host gutter already pads the header, so the toolbar's own 16px only
+    // pushed the logo out of line with the hero copy. Matching the copy's phone
+    // inset keeps the two edges together at every width.
+    padding-inline: 0;
+
+    @include bp.down('sm') {
+        padding-inline: 1rem;
+    }
 }
 
 nav {
