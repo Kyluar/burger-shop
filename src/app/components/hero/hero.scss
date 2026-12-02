@@ -97,9 +97,9 @@ figure {
   article {
     // Fills the space the band leaves and centres the copy inside it, so the
     // block is balanced above the bread at every viewport height instead of
-    // collecting all the slack under the header.
+    // collecting all the slack under the header. It never shrinks below the
+    // copy itself: on a short viewport the band is what gives way.
     flex: 1 1 auto;
-    min-height: 0;
     justify-content: safe center;
 
     max-width: 100%;
@@ -108,17 +108,17 @@ figure {
   }
 
   figure {
-    // The band is the crop: the cutout's crown runs from 16.3% to ~40% of its
-    // height, so 3.8:1 shows the bread and stops right where the fillings
-    // begin — the rest of the burger stays below the viewport edge. On a short
-    // viewport the band shrinks below that ratio (the `0` floor), so it crops
-    // even tighter instead of pushing the copy out of the section.
+    // The band is the crop: 2.5:1 is the framing the stacked layout has always
+    // used, and it shows the crown plus the first fillings — the rest of the
+    // burger stays below the viewport edge. On a short viewport the band
+    // shrinks below that ratio (the `0` floor), so it crops tighter instead of
+    // pushing the copy out of the section.
     flex: 0 1 auto;
 
     width: 100%;
     height: auto;
     min-height: 0;
-    aspect-ratio: 3.8;
+    aspect-ratio: 2.5;
     overflow: hidden;
 
     > img {
