@@ -1,42 +1,35 @@
+@use 'breakpoints' as bp;
+
 :host {
+  // The hero bleeds its burger band down to the bottom edge, so the vertical
+  // gutter is a named value instead of a number it would have to guess.
+  --app-gutter-block: 2rem;
+
   display: grid;
   height: 100%;
   grid-template-rows: auto 1fr;
-  padding-block: 2rem;
+  padding-block: var(--app-gutter-block);
 
-  // Horizontal padding interpolates linearly with the viewport width:
-  // 10rem at 1280px, 0 at 600px, then keeps scaling with the viewport and
-  // is capped at 15% of it on very wide screens.
+  // The horizontal gutter grows in two segments, so the copy keeps room on
+  // tablets without drifting away from the burger on wide screens:
   //
-  //   (100vi - 37.5rem) * 10 / 42.5
+  //   below 1280px:  0 at 600px, easing up to 4rem, which it reaches at 1144px
+  //   from 1280px:   climbs at 0.48px per viewport pixel, capped at 15% of the
+  //                  viewport (15vi is what the design width asked for)
   //
-  // 37.5rem = 600px (where it reaches 0) and 42.5rem = 1280px - 600px.
-  // `vi` is the viewport inline size, so it ignores the scrollbar.
-  --end: 80rem; // 1280px
-  --start: 117.5rem; // 1880px
-  --min: 4rem;
-  --max: 15vi;
-  --factor: 18;
-  --delta: 37.5;
-  padding-inline: clamp(
-    var(--min),
-    calc((100vi - var(--end)) * var(--factor) / var(--delta)),
-    var(--max)
-  );
+  // 5 / 42.5 and 18 / 37.5 are the slopes of each segment; `vi` is the viewport
+  // inline size, so the scrollbar never enters the maths.
+  padding-inline: clamp(0px, calc((100vi - 37.5rem) * 5 / 42.5), 4rem);
+
+  @include bp.up('lg') {
+    padding-inline: clamp(4rem, calc((100vi - 80rem) * 18 / 37.5), 15vi);
+  }
 }
 
-@media (width <= 1280px) {
-  :host {
-    --end: 37.5; // 600px
-    --start: 80rem; // 1280px
-    --min: 0rem;
-    --max: 4rem;
-    --factor: 5;
-    --delta: 42.5;
-    padding-inline: clamp(
-      var(--min),
-      calc((100vi - var(--end)) * var(--factor) / var(--delta)),
-      var(--max)
-    );
-  }
+main {
+  // The hero's burger band is sized by its width, so on a short screen its
+  // natural height is taller than the viewport. Without this the `1fr` row
+  // grows to fit it and the whole shell scrolls; the band is supposed to be
+  // cropped by the viewport instead.
+  min-height: 0;
 }
