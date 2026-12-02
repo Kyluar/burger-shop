@@ -80,17 +80,13 @@ figure {
 
 @include bp.down('lg') {
   section {
-    // The copy and the band are one group packed against the bottom edge: the
-    // band shows only the crown of the bread and the copy sits right above it.
-    // The air a tall viewport leaves goes under the header, which is what keeps
-    // the bread and the buttons from ever meeting — the copy can grow with the
-    // locale without pushing the crown up into itself.
+    // The band is pinned to the bottom edge and the copy takes the rest of the
+    // column, which is what lets it sit in the middle of the hero instead of
+    // hanging off the burger. The section grows through the app's bottom
+    // padding because the bread is cut by the viewport, not by a gutter.
     display: flex;
     flex-direction: column;
     align-items: center;
-    // `safe`: a viewport too short for both pushes the group down instead of
-    // clipping the heading above the section.
-    justify-content: safe flex-end;
     gap: 1.5rem;
 
     // The bread is cut by the bottom edge of the viewport, not by a gutter, so
@@ -99,7 +95,13 @@ figure {
   }
 
   article {
-    flex: 0 0 auto;
+    // Fills the space the band leaves and centres the copy inside it, so the
+    // block is balanced above the bread at every viewport height instead of
+    // collecting all the slack under the header.
+    flex: 1 1 auto;
+    min-height: 0;
+    justify-content: safe center;
+
     max-width: 100%;
     align-items: center;
     text-align: center;
