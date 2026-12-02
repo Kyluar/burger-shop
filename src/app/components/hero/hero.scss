@@ -16,11 +16,14 @@ article {
   grid-column: 1 / 2;
   grid-row: 1 / 2;
   justify-self: start;
-  max-width: 50%;
+  // A fixed measure instead of a percentage: the copy keeps the same line
+  // length at every width, and the column stops growing towards the burger as
+  // the viewport widens.
+  max-width: 34rem;
 
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.25rem;
 
   text-wrap: balance;
 
@@ -38,13 +41,14 @@ article {
 
   > .hero-copy {
     --font-clamp: clamp(1rem, calc((100vi - 37.5rem) * 2 / 42.5), 1.2rem);
+    max-width: 46ch;
     font: var(--mat-sys-body-large);
     font-size: var(--font-clamp);
     line-height: calc(var(--font-clamp) * 1.5);
   }
 
   > .hero-actions {
-    margin-top: 2rem;
+    margin-top: 2.5rem;
     display: flex;
     gap: 2rem;
 
@@ -63,7 +67,10 @@ figure {
 
   position: relative;
   height: 100%;
-  width: 1024px;
+  // Fluid with a ceiling: the burger keeps its weight relative to the viewport
+  // instead of sitting at a fixed 1024px, which is what lets the text column
+  // keep a fixed measure above `lg` and still not collide with the burger.
+  width: clamp(32rem, 56vi, 64rem);
 
   > img {
     object-fit: contain;
@@ -72,39 +79,68 @@ figure {
 }
 
 @include bp.down('lg') {
+  section {
+    // One row per element instead of the split layout's stack: the copy keeps
+    // its own height and the burger takes whatever is left. Overlapping the
+    // two is what used to break — the bread is ~57% down its own box, so any
+    // band tall enough to reach the bottom edge also climbed over the buttons
+    // on a short viewport. The `0` floor is what lets the band shrink: a `1fr`
+    // track has an `auto` minimum that the burger's own height would expand.
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 1.5rem;
+
+    // The bread is cut by the bottom edge of the viewport, not by a gutter, so
+    // the section grows through the app's bottom padding.
+    height: calc(100% + var(--app-gutter-block, 0px));
+  }
+
   article {
+    grid-row: 1 / 2;
     max-width: 100%;
     justify-self: center;
     align-items: center;
     text-align: center;
   }
+
   figure {
+    grid-row: 2 / 3;
+    justify-self: stretch;
+    align-self: end;
+
     width: 100%;
     height: auto;
     max-height: 100%;
-    align-self: end;
-
-    // `cover` reveals 1 / (zoom * ratio) of the image height, so the framing stays
-    // stable at every width: 2.5 * 1.4 keeps ~29% of the burger visible, which is
-    // what the fluid curve produced at the design width.
-    aspect-ratio: 2.5;
     overflow: hidden;
 
-    > img {
-      object-fit: cover;
-      object-position: top center;
+    // The cutout's own box, crown to bottom bun, is 0.888x its width, so the
+    // burger is whole on a tall viewport. Anything shorter clamps the band to
+    // the row and crops the bottom bun, which is the bleed.
+    aspect-ratio: 1.13;
 
-      // `fill` writes width/height/inset inline on the element, so a percentage
-      // width would need !important to win. Scaling reaches the same zoom without
-      // overriding the directive's inline style.
-      transform: scale(1.4);
+    > img {
+      // `fill` writes `inset: 0; width/height: 100%` inline, which makes the
+      // element as tall as the band — and an element clips its own `cover`
+      // render, so the bread above the box simply disappeared. Dropping the
+      // inline height gives the image back its square frame, which is also
+      // what the percentages below are measured against.
+      position: absolute !important;
+      inset: 0 auto auto 0 !important;
+      width: 100% !important;
+      height: auto !important;
+
+      // The frame carries ~16% of empty space above the crown, which is why
+      // the bread used to sit so low. Shifting the image up by exactly that
+      // margin, then scaling to 96% of the width, puts the crown at the top of
+      // the band and keeps the stray droplets inside the frame:
+      // 0.1626 * 1.132 = 18.41% up, and 2% right centres the silhouette.
+      transform: translate(2%, -18.41%) scale(1.132);
       transform-origin: top center;
     }
   }
 }
 
-// // Phones: the copy needs the full width, otherwise 50% squeezes the title
-// // into many short lines even with the fluid font size.
+// Phones: the copy needs the full width, otherwise 50% squeezes the title into
+// many short lines even with the fluid font size.
 @include bp.down('sm') {
   article {
     padding-inline: 1rem;
@@ -114,6 +150,9 @@ figure {
 // The burger is painted from the first frame: a blur reveals it without touching
 // `opacity`, which is what keeps the hero image as the LCP element. `BlurReveal`
 // only resolves these values, so the tween needs no breakpoint logic of its own.
+//
+// The filter lives on the `figure`, never on the image: the image is the cutout
+// itself and the entrance would overwrite it.
 @media (prefers-reduced-motion: no-preference) {
   figure {
     filter: blur(20px);
