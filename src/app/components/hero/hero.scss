@@ -80,17 +80,17 @@ figure {
 
 @include bp.down('lg') {
   section {
-    // Stacked, the two elements are one group that is centred in the section:
-    // on a tall phone the burger fits whole, so the space it leaves is split
-    // above and below the group instead of pooling as a hole under the
-    // buttons. On a short viewport there is no free space and the band shrinks
-    // (the `0` floor on the flex item), which is what crops the bread.
+    // The copy and the band are one group packed against the bottom edge: the
+    // band shows only the crown of the bread and the copy sits right above it.
+    // The air a tall viewport leaves goes under the header, which is what keeps
+    // the bread and the buttons from ever meeting — the copy can grow with the
+    // locale without pushing the crown up into itself.
     display: flex;
     flex-direction: column;
     align-items: center;
-    // `safe`: a viewport too short for the copy and the burger together pushes
-    // the group down instead of clipping the heading above the section.
-    justify-content: safe center;
+    // `safe`: a viewport too short for both pushes the group down instead of
+    // clipping the heading above the section.
+    justify-content: safe flex-end;
     gap: 1.5rem;
 
     // The bread is cut by the bottom edge of the viewport, not by a gutter, so
@@ -106,17 +106,18 @@ figure {
   }
 
   figure {
+    // The band is the crop: the cutout's crown runs from 16.3% to ~40% of its
+    // height, so 3.8:1 shows the bread and stops right where the fillings
+    // begin — the rest of the burger stays below the viewport edge. On a short
+    // viewport the band shrinks below that ratio (the `0` floor), so it crops
+    // even tighter instead of pushing the copy out of the section.
     flex: 0 1 auto;
 
     width: 100%;
     height: auto;
     min-height: 0;
+    aspect-ratio: 3.8;
     overflow: hidden;
-
-    // The cutout's own box, crown to bottom bun, is 0.888x its width, so the
-    // burger is whole on a tall viewport. Anything shorter clamps the band and
-    // crops the bottom bun, which is the bleed.
-    aspect-ratio: 1.13;
 
     > img {
       // `fill` writes `inset: 0; width/height: 100%` inline, which makes the
