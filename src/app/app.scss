@@ -12,5 +12,31 @@
   //
   // 37.5rem = 600px (where it reaches 0) and 42.5rem = 1280px - 600px.
   // `vi` is the viewport inline size, so it ignores the scrollbar.
-  padding-inline: clamp(0vi, calc((100vi - 37.5rem) * 10 / 42.5), 15vi);
+  --end: 80rem; // 1280px
+  --start: 117.5rem; // 1880px
+  --min: 4rem;
+  --max: 15vi;
+  --factor: 18;
+  --delta: 37.5;
+  padding-inline: clamp(
+    var(--min),
+    calc((100vi - var(--end)) * var(--factor) / var(--delta)),
+    var(--max)
+  );
+}
+
+@media (width <= 1280px) {
+  :host {
+    --end: 37.5; // 600px
+    --start: 80rem; // 1280px
+    --min: 0rem;
+    --max: 4rem;
+    --factor: 5;
+    --delta: 42.5;
+    padding-inline: clamp(
+      var(--min),
+      calc((100vi - var(--end)) * var(--factor) / var(--delta)),
+      var(--max)
+    );
+  }
 }

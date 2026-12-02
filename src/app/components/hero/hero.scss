@@ -71,7 +71,7 @@ figure {
   }
 }
 
-@include bp.down('xl') {
+@include bp.down('lg') {
   article {
     max-width: 100%;
     justify-self: center;
@@ -125,7 +125,7 @@ figure {
   }
 }
 
-@media (width < #{bp.value('xl')}) and (prefers-reduced-motion: no-preference) {
+@media (width < #{bp.value('lg')}) and (prefers-reduced-motion: no-preference) {
   figure {
     // Full-bleed here, so the zoom pump would read as a camera move.
     filter: blur(12px);
