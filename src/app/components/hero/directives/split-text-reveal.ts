@@ -40,6 +40,11 @@ export class SplitTextReveal {
 			SplitText.create(this.host.nativeElement, {
 				type: mode,
 				autoSplit: true,
+				// The default labels the host with the original string, and
+				// `aria-label` is prohibited on a `p` — axe fails the page for
+				// it. The split pieces are plain text, so they still read in
+				// order without it.
+				aria: "none",
 				onSplit: (self) =>
 					gsap.from(mode === "words" ? self.words : self.lines, {
 						...(mode === "words" ? WORDS_FROM : LINES_FROM),
