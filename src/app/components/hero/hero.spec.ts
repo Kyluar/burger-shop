@@ -144,7 +144,7 @@ describe("Hero", () => {
 			"hero-burger-648.avif 648w, hero-burger-1024.avif 1024w, hero-burger-1448.avif 1448w, hero-burger.avif 2048w"
 		)
 		expect(image?.getAttribute("sizes")).toBe(
-			"(max-width: 1700px) 140vw, 64rem"
+			"(min-width: 1829px) 64rem, (min-width: 1280px) 56vw, 115vw"
 		)
 	})
 
