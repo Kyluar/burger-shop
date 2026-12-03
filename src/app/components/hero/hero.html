@@ -35,7 +35,17 @@
       >
     </div>
   </article>
-  <figure appParallaxLayer [depth]="{ x: 5, y: 5 }" appBlurReveal [at]="entrance.burger">
+  <!-- The rim is cut out of the burger's own alpha, so the mask URL has to be
+       the same string `ngSrc` uses: that keeps it resolving next to the locale
+       build and reusing the candidate the browser already loaded, instead of
+       fetching a second image just to mask with. -->
+  <figure
+    appParallaxLayer
+    [depth]="{ x: 5, y: 5 }"
+    appBlurReveal
+    [at]="entrance.burger"
+    style="--hero-burger-mask: url('hero-burger.avif')"
+  >
     <img
       ngSrc="hero-burger.avif"
       fill
@@ -43,5 +53,8 @@
       alt=""
       sizes="(min-width: 1829px) 64rem, (min-width: 1280px) 56vw, 115vw"
     />
+    <div class="hero-light" aria-hidden="true">
+      <span class="hero-rim"></span>
+    </div>
   </figure>
 </section>
