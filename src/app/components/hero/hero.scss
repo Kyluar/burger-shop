@@ -92,23 +92,49 @@ figure {
 // Rim light
 //
 // The source never enters the frame: what sells the light is the edge it
-// catches on the silhouette. Two passes do it, both driven by the burger's own
-// alpha so they follow the cutout *and* its floating droplets:
+// catches on the silhouette. Two passes, both driven by the burger's own alpha
+// so they follow the cutout *and* its floating droplets:
 //
 // - `drop-shadow` on the image, which hugs its outer edges;
-// - `.hero-rim`, a masked ring painted above the image with `screen`, which is
-//   light sitting *on* the crust instead of next to it.
+// - the ring below, a masked copy of the alpha painted above the image with
+//   `screen`, which is light sitting *on* the crust instead of next to it.
 //
-// The layers are painted inside the `figure`, which already sits at
-// `z-index: -1`. The header is above that, so none of this can reach the bar.
+// Everything is painted inside the `figure`, which already sits at
+// `z-index: -1`: the header is above that, so none of it can reach the bar.
 // ---------------------------------------------------------------------------
+
+// The ring is the difference between two copies of the alpha: one `$rim-reach`
+// larger than the image, one `$rim-reach` smaller. The frame is inflated by
+// `$rim-bleed` per side so the larger copy is not clipped by its own box, and
+// the mask sizes subtract that inflation back out.
+$rim-reach: 6px;
+$rim-bleed: 12px;
+
+$rim-outer: calc(100% - #{$rim-bleed * 2 - $rim-reach * 2});
+$rim-inner: calc(100% - #{$rim-bleed * 2 + $rim-reach * 2});
+
+// The ring's amber ramp, from transparent shoulders to the near-white core
+// where the light hits hardest.
+$rim-shoulder: rgba(255, 170, 80, 0);
+$rim-glow: rgba(255, 190, 110, 0.62);
+$rim-core: rgba(255, 246, 226, 1);
+$rim-tail: rgba(255, 186, 92, 0.7);
+$rim-fade: rgba(255, 150, 60, 0);
+
+// Shared by the image and by the frame below: the asset carries ~16% of empty
+// space above the crown, so the stacked layout shifts it up by that margin and
+// scales it to 1.132 — 0.1626 * 1.132 = 18.41% — which puts the crown at the
+// top of the band and keeps the stray droplets inside it. The 2% on x centres
+// the silhouette.
+$band-frame-transform: translate(2%, -18.41%) scale(1.132);
+$band-frame-origin: top center;
 
 // The box the image paints in, i.e. what `object-fit: contain` resolves to.
 // The ring is measured from this box, never from the figure: `contain`
 // letterboxes the image, so a ring anchored to the figure would drift off the
 // burger at narrow widths. A size container exposes that box as `cqw` / `cqh`,
 // which tracks the figure as it resizes without measuring anything in JS.
-.hero-light {
+.hero-rim-frame {
   position: absolute;
   top: 50%;
   right: 0;
@@ -118,30 +144,25 @@ figure {
   pointer-events: none;
 }
 
-// Two copies of the burger's alpha at slightly different sizes, combined with
-// `exclude`, leave a ring that follows the silhouette. Coloured with a conic
-// gradient it reads as light landing on the edges from one side.
-//
-// The element is inflated so the outer copy is not clipped by its own box; the
-// mask sizes subtract that inflation back out (the box is the image plus 60px,
-// so `100% - 48px` is the image plus 12px).
+// Two copies of the alpha at slightly different sizes, combined with `exclude`,
+// leave a ring that follows the silhouette. Coloured with a conic gradient it
+// reads as light landing on the edges from one side.
 .hero-rim {
   position: absolute;
-  inset: -30px;
+  inset: -$rim-bleed;
   mask-image: var(--hero-burger-mask), var(--hero-burger-mask);
-  mask-size: calc(100% - 48px) calc(100% - 48px), calc(100% - 72px)
-    calc(100% - 72px);
+  mask-size: $rim-outer $rim-outer, $rim-inner $rim-inner;
   mask-position: center, center;
   mask-repeat: no-repeat, no-repeat;
   mask-composite: exclude;
   background: conic-gradient(
     from -86deg at 50% 50%,
-    rgba(255, 170, 80, 0) 0deg,
-    rgba(255, 190, 110, 0.62) 24deg,
-    rgba(255, 246, 226, 1) 70deg,
-    rgba(255, 186, 92, 0.7) 104deg,
-    rgba(255, 150, 60, 0) 146deg,
-    rgba(255, 150, 60, 0) 360deg
+    $rim-shoulder 0deg,
+    $rim-glow 24deg,
+    $rim-core 70deg,
+    $rim-tail 104deg,
+    $rim-fade 146deg,
+    $rim-fade 360deg
   );
   filter: blur(3.4px) drop-shadow(0 0 10px rgba(255, 150, 60, 0.45));
   mix-blend-mode: screen;
@@ -207,20 +228,17 @@ figure {
       width: 100% !important;
       height: auto !important;
 
-      // The frame carries ~16% of empty space above the crown, which is why
-      // the bread used to sit so low. Shifting the image up by exactly that
-      // margin, then scaling to 96% of the width, puts the crown at the top of
-      // the band and keeps the stray droplets inside the frame:
-      // 0.1626 * 1.132 = 18.41% up, and 2% right centres the silhouette.
-      transform: translate(2%, -18.41%) scale(1.132);
-      transform-origin: top center;
+      // The shared band transform puts the crown at the top of the crop and
+      // keeps the stray droplets inside it; see `$band-frame-transform`.
+      transform: $band-frame-transform;
+      transform-origin: $band-frame-origin;
     }
 
     // The band is wide and short, so the image is width-limited here and its
     // frame is a square hanging below the band. The ring is cut out of that
     // same square, so it has to take the same shift and scale, otherwise the
     // light lands beside the bread.
-    .hero-light {
+    .hero-rim-frame {
       top: 0;
       right: auto;
       left: 0;
@@ -228,8 +246,8 @@ figure {
       height: auto;
       aspect-ratio: 1;
       translate: none;
-      transform: translate(2%, -18.41%) scale(1.132);
-      transform-origin: top center;
+      transform: $band-frame-transform;
+      transform-origin: $band-frame-origin;
     }
   }
 }
